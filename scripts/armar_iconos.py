@@ -26,7 +26,7 @@ fuel database cylinder sprout flask-conical anchor lighthouse flag-triangle-righ
 graduation-cap hospital droplet waves-arrow-up radio-tower smartphone tv
 fire-extinguisher shield siren heart-pulse cctv trees life-buoy radio house hand-heart cooking-pot bed
 stone cloud-lightning tornado wind tree-pine skull triangle-alert brick-wall circle-alert
-cloud-rain cloud-hail snowflake thermometer-snowflake thermometer-sun sun bomb car-front bug cloud-fog
+cloud-rain cloud-rain-wind cloud-hail snowflake thermometer-snowflake thermometer-sun sun bomb car-front bug cloud-fog
 construction wheat utility-pole
 """.split()))
 
