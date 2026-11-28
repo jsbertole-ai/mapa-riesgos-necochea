@@ -119,7 +119,7 @@
   function claveIcono(e) {
     const texto = (e.x.evento || "") + " " + (e.x.titular || "");
     if (/calor/i.test(texto)) return "thermometer-sun";
-    if (/tormenta/i.test(texto)) return /el[ée]ctric/i.test(e.x.descripcion || "") ? "cloud-lightning" : "cloud-rain-wind";
+    if (/tormenta/i.test(texto)) return /actividad el[ée]ctrica/i.test(e.x.descripcion || "") ? "cloud-lightning" : "cloud-rain-wind";
     return null;
   }
   function iconoEvento(e) {
