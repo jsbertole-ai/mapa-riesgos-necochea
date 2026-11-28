@@ -131,7 +131,8 @@ body {
 .alerta-smn { margin-top: 8px; padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--tinta) 12%, transparent); }
 .alerta-descripcion { margin-top: 4px; }
 .alerta-cabeza { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.alerta-evento { font-size: 1rem; font-weight: 600; }
+.alerta-evento { display: inline-flex; align-items: center; gap: 6px; font-size: 1rem; font-weight: 600; }
+.alerta-icono { flex: none; }
 .alerta-dato { margin: 0; }
 .alertas a { color: var(--rio); text-underline-offset: 2px; }
 .alertas a:focus-visible { outline: 2px solid var(--rio); outline-offset: 2px; }
@@ -299,6 +300,7 @@ h1, .bajada, .herramienta { transition: opacity 0.9s ease, transform 0.9s ease; 
   </footer>
 </main>
 
+<script src="vendor/lucide/iconos.js"></script>
 <script src="js/alertas.js"></script>
 <script>
 // Alertas del SMN: se piden primero porque el bloque corre el resto hacia abajo y la arena tiene que

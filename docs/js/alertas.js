@@ -55,12 +55,30 @@
     });
   }
 
+  // Dos episodios vigentes del mismo evento y nivel que se superponen en el tiempo se muestran como uno solo, el que
+  // termina más tarde (decisión de Sebastián, 28/11/2026: ese día el SMN actualizó las tormentas con una vigencia hasta
+  // las 20:59 para zonas que tocan el partido sin contener localidades, y otra hasta las 02:59 con seis localidades).
+  // Solo se deja de mostrar el que no agrega nada: lleva el mismo ícono (por ejemplo, no habla de actividad eléctrica
+  // si el otro no), sus localidades ya están en el otro y no alcanza todo el partido si el otro no. Si agrega algo, se
+  // muestran los dos.
+  function unirSuperpuestos(vigentes) {
+    const quedan = [];
+    vigentes.slice().sort(function (p, q) { return q.hasta - p.hasta; }).forEach(function (e) {
+      const cubre = quedan.some(function (k) {
+        return nombre(k) === nombre(e) && severidadMayor(k) === severidadMayor(e) && claveIcono(k) === claveIcono(e) &&
+          e.desde < k.hasta && k.desde < e.hasta &&
+          (!e.todo || k.todo) && e.localidades.every(function (l) { return k.localidades.indexOf(l) >= 0; });
+      });
+      if (!cubre) quedan.push(e);
+    });
+    return quedan.sort(function (p, q) { return p.hasta - q.hasta; });
+  }
+
   // Vigente: empezó antes de ahora y termina después.
   function estado(a, ahora) {
     const eps = episodios(a);
     const t = ahora == null ? Date.now() : ahora;
-    const vigentes = eps.filter(function (e) { return e.desde <= t && e.hasta > t; })
-      .sort(function (p, q) { return p.hasta - q.hasta; });
+    const vigentes = unirSuperpuestos(eps.filter(function (e) { return e.desde <= t && e.hasta > t; }));
     const ultima = eps.slice().sort(function (p, q) { return (q.x.enviado || "").localeCompare(p.x.enviado || ""); })[0] || null;
     return { vigentes: vigentes, ultima: ultima };
   }
@@ -92,6 +110,25 @@
 
   function nombre(e) {
     return e.x.tipo === "alerta" ? e.x.evento : e.x.titular || e.x.evento;
+  }
+
+  // Ícono del fenómeno, con dibujos de Lucide (vendor/lucide/iconos.js). Decisiones de Sebastián, 28/11/2026: calor,
+  // termómetro con sol; tormentas, nube con rayo solo si el texto del SMN habla de actividad eléctrica ("el ícono de
+  // tormentas no puede ir con un rayo a menos que sea eléctrica") y, si no, nube con lluvia y viento.
+  // Un fenómeno sin ícono asignado va sin ícono.
+  function claveIcono(e) {
+    const texto = (e.x.evento || "") + " " + (e.x.titular || "");
+    if (/calor/i.test(texto)) return "thermometer-sun";
+    if (/tormenta/i.test(texto)) return /actividad el[ée]ctrica/i.test(e.x.descripcion || "") ? "cloud-lightning" : "cloud-rain-wind";
+    return null;
+  }
+  function iconoEvento(e) {
+    const clave = claveIcono(e);
+    const trazos = clave && window.ICONOS && window.ICONOS[clave];
+    return trazos
+      ? '<svg class="alerta-icono" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + trazos + "</svg>"
+      : "";
   }
 
   function periodo(e) {
@@ -133,7 +170,7 @@
       resumen = '<h2 class="alertas-titulo">' + (s.vigentes.length === 1 ? "Alerta vigente del SMN" : s.vigentes.length + " alertas vigentes del SMN") +
         " para el partido</h2>" +
         s.vigentes.map(function (e) {
-          return '<span class="alerta-cabeza">' + chip(severidadMayor(e)) + '<strong class="alerta-evento">' + esc(nombre(e)) + "</strong></span>";
+          return '<span class="alerta-cabeza">' + chip(severidadMayor(e)) + '<strong class="alerta-evento">' + iconoEvento(e) + esc(nombre(e)) + "</strong></span>";
         }).join("");
       cuerpo = s.vigentes.map(function (e) { return fichaVigente(e, compacto); }).join("");
     } else {
@@ -182,5 +219,6 @@
   }
 
   window.AlertasSMN = { cargar: cargar, episodios: episodios, estado: estado, bloque: bloque, montar: montar,
-                        fechaHora: fechaHora, esc: esc, nombre: nombre, severidadMayor: severidadMayor, nivel: nivel, chip: chip, periodo: periodo };
+                        fechaHora: fechaHora, esc: esc, nombre: nombre, severidadMayor: severidadMayor, nivel: nivel, chip: chip, periodo: periodo,
+                        iconoEvento: iconoEvento };
 })();

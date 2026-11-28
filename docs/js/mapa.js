@@ -57,9 +57,10 @@
   const COLOR_GRUPO = { inundaciones: "inundaciones", incendios: "incendios", portuaria: "industria", expuestos: "expuestos",
     vulnerabilidad: "vulnerabilidad", respuesta: "respuesta", inventario: "historia", referencia: "expuestos" };
 
-  // Tipos del inventario (formulario de Kobo, guía de DesInventar) y de las vulnerabilidades.
+  // Tipos del inventario (formulario de Kobo, guía de DesInventar) y de las vulnerabilidades. Tempestad va sin rayo, con
+  // nube, lluvia y viento (decisión de Sebastián, 28/11/2026: el rayo, solo para lo eléctrico); "Tormenta eléctrica" lo conserva.
   const ICONO_INVENTARIO = {
-    "Inundación": "waves", "Lluvias": "cloud-rain", "Tempestad": "cloud-lightning", "Vendaval": "wind", "Tormenta eléctrica": "zap",
+    "Inundación": "waves", "Lluvias": "cloud-rain", "Tempestad": "cloud-rain-wind", "Vendaval": "wind", "Tormenta eléctrica": "zap",
     "Tornado": "tornado", "Granizada": "cloud-hail", "Nevada": "snowflake", "Helada": "thermometer-snowflake", "Neblina": "cloud-fog",
     "Sequía": "sun", "Ola de calor": "thermometer-sun", "Marejada": "waves-arrow-up", "Cambio de la línea de costa": "stone",
     "Incendio forestal": "tree-pine", "Incendio": "flame", "Explosión": "bomb", "Escape": "skull", "Contaminación": "triangle-alert",
@@ -1009,7 +1010,7 @@
       el.classList.toggle("alta", v.some(function (e) { return /Severa|Extrema/.test(A.severidadMayor(e)); }));
       el.innerHTML = '<button class="cerrar" type="button" aria-label="Cerrar el aviso">×</button>' +
         v.map(function (e) {
-          return "<p>" + A.chip(A.severidadMayor(e)) + "<strong>" + A.esc(A.nombre(e)) + "</strong>. " + A.periodo(e) +
+          return "<p>" + A.chip(A.severidadMayor(e)) + "<strong>" + A.iconoEvento(e) + A.esc(A.nombre(e)) + "</strong>. " + A.periodo(e) +
             '. <a href="./">Texto del aviso en el inicio</a> o <a href="' + A.esc(e.x.url) + '" target="_blank" rel="noopener">XML original del SMN</a></p>';
         }).join("") +
         '<p class="nota">Alerta vigente para el partido. Fuente: Servicio Meteorológico Nacional, licencia CC BY 4.0.</p>';
