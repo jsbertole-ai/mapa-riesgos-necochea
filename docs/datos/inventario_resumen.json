@@ -1,8 +1,8 @@
 {
-  "exportacion": "kobo_2026-10-20.csv, registros_proyecto.csv",
-  "registros_en_la_exportacion": 52,
-  "aprobados": 52,
-  "publicados": 52,
+  "exportacion": "kobo_2026-11-29.csv, registros_proyecto.csv",
+  "registros_en_la_exportacion": 61,
+  "aprobados": 61,
+  "publicados": 61,
   "no_publicados_por_controles": 0,
   "sin_ubicacion_en_el_mapa": 6,
   "por_tipo": {
@@ -10,7 +10,7 @@
     "Basural o quema a cielo abierto": 3,
     "Colapso estructural": 4,
     "Incendio": 2,
-    "Contaminación": 3,
+    "Contaminación": 12,
     "Inundación": 11,
     "Tornado": 3,
     "Tempestad": 4,
@@ -30,7 +30,7 @@
     "2002": 1,
     "2022": 2,
     "2023": 3,
-    "2021": 4,
+    "2021": 13,
     "1980": 4,
     "1990": 1,
     "1993": 2,
@@ -45,12 +45,12 @@
     "2014": 1
   },
   "por_localidad": {
-    "Necochea y Quequén": 36,
+    "Necochea y Quequén": 43,
     "Zona rural o costa fuera de las localidades": 9,
     "Nicanor Olivera (La Dulce)": 3,
-    "Juan N. Fernández": 1,
+    "Juan N. Fernández": 2,
     "Claraz": 1,
-    "Ramón Santamarina": 2
+    "Ramón Santamarina": 3
   },
   "efectos": {
     "Heridos o enfermos": 28,
