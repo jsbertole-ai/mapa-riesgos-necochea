@@ -738,15 +738,15 @@
     }
   },
   "inventario_local": {
-    "procesado": "2026-10-20T16:09:10+00:00",
-    "archivo_crudo": "datos/crudos/inventario/kobo_2026-10-20.csv, datos/inventario/registros_proyecto.csv",
+    "procesado": "2026-11-29T15:50:50+00:00",
+    "archivo_crudo": "datos/crudos/inventario/kobo_2026-11-29.csv, datos/inventario/registros_proyecto.csv",
     "sha256_crudo": {
-      "kobo_2026-10-20.csv": "871b6cec93f5a54b929e6ed519cc7ac3f4609cd5fab179e6cb6691ad676f8b5e",
-      "registros_proyecto.csv": "35f21b59ecb38f035eeaa448abfd5014971055da0a788fb60c67a0a800831bea"
+      "kobo_2026-11-29.csv": "871b6cec93f5a54b929e6ed519cc7ac3f4609cd5fab179e6cb6691ad676f8b5e",
+      "registros_proyecto.csv": "c73223825d322cc2ccc3bc33c9ae6761afe58e346728d42e3d47058df4024052"
     },
-    "elementos": 33,
-    "registros": 52,
-    "fecha_datos": "Registros aprobados al 2026-10-20; eventos entre 1980-04-29 y 2026-09-21"
+    "elementos": 42,
+    "registros": 61,
+    "fecha_datos": "Registros aprobados al 2026-11-29; eventos entre 1980-04-29 y 2026-09-21"
   },
   "envases_fitosanitarios": {
     "procesado": "2026-09-28T05:39:36+00:00",
