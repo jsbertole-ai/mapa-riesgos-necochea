@@ -8,7 +8,7 @@ docs/datos/alertas_smn.json los que alcanzan al partido de Necochea. El canal so
 muestra lo vigente y lo ya emitido para más adelante, y de cada alerta solo la última versión:
 el archivo se arma hacia adelante, desde el día en que se encendió (ver "desde"), y anota en
 "en_canal" cuáles de sus mensajes siguen publicados, para que el sitio muestre las alertas
-vigentes y las próximas sin versiones viejas. Una GitHub Action lo corre cada hora
+vigentes, también las emitidas para más adelante, sin versiones viejas. Una GitHub Action lo corre cada hora
 (.github/workflows/alertas-smn.yml).
 
 "Alcanza al partido" quiere decir que el polígono de la alerta y el límite del partido
@@ -35,8 +35,9 @@ ARCHIVO = SITIO_DATOS / "alertas_smn.json"
 INTENTOS_CANAL = 3  # lecturas del canal antes de dar la corrida por fallida
 ENLACE_HTML = re.compile(r'href="(https?://[^"\s]+/feeds/CAP/[^"\s]+\.xml)"')
 NOTA_EN_CANAL = ("Identificadores de los mensajes de este archivo que el canal del SMN publicaba en su última lectura: "
-                 "las alertas vigentes y las próximas. El SMN deja en el canal solo la última versión de cada alerta, "
-                 "así que una versión reemplazada sale de esta lista aunque su vigencia no haya terminado.")
+                 "las alertas vigentes, también las emitidas para más adelante. El SMN deja en el canal solo la última "
+                 "versión de cada alerta, así que una versión reemplazada sale de esta lista aunque su vigencia no haya "
+                 "terminado.")
 ESPERA_CANAL = 60  # segundos entre una lectura fallida y la siguiente
 NS = {"cap": "urn:oasis:names:tc:emergency:cap:1.2"}
 SEVERIDAD = {"Minor": "Menor", "Moderate": "Moderada", "Severe": "Severa", "Extreme": "Extrema", "Unknown": "Desconocida"}
@@ -126,8 +127,7 @@ def main():
             aviso(f"No se pudo leer el canal del SMN (intento {intento} de {INTENTOS_CANAL}): {e}; "
                   f"reintento en {ESPERA_CANAL} s")
             time.sleep(ESPERA_CANAL)
-    # Mensajes del archivo que el canal sigue publicando ("en_canal"): de ahí salen las alertas vigentes y próximas
-    # del sitio. Si un mensaje conocido no se puede leer esta vez, cuenta igual: su enlace sigue en el canal.
+    # Mensajes del archivo que el canal sigue publicando ("en_canal"): de ahí salen las alertas vigentes del sitio. Si un mensaje conocido no se puede leer esta vez, cuenta igual: su enlace sigue en el canal.
     por_url = {a["url"]: a["id"] for a in archivo["alertas"]}
     en_canal = set()
     nuevas, errores = 0, 0
