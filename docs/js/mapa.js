@@ -999,21 +999,25 @@
   function actualizarConexion() {
     document.getElementById("aviso-sin-conexion").hidden = navigator.onLine;
   }
-  // Alerta vigente del SMN (datos/alertas_smn.json, vía js/alertas.js): un aviso que se puede cerrar.
+  // Alertas vigentes y próximas del SMN (datos/alertas_smn.json, vía js/alertas.js): un aviso que se puede cerrar.
   function avisarAlertaSMN() {
     const el = document.getElementById("aviso-alerta-smn");
     if (!el || !window.AlertasSMN || el.dataset.cerrado) return;
     const A = window.AlertasSMN;
     A.cargar().then(function (a) {
-      const v = A.estado(a).vigentes;
+      const s = A.estado(a);
+      const v = s.vigentes.concat(s.proximas);
       if (!v.length) { el.hidden = true; return; }
       el.classList.toggle("alta", v.some(function (e) { return /Severa|Extrema/.test(A.severidadMayor(e)); }));
       el.innerHTML = '<button class="cerrar" type="button" aria-label="Cerrar el aviso">×</button>' +
         v.map(function (e) {
-          return "<p>" + A.chip(A.severidadMayor(e)) + "<strong>" + A.iconoEvento(e) + A.esc(A.nombre(e)) + "</strong>. " + A.periodo(e) +
+          const proxima = s.proximas.indexOf(e) >= 0;
+          return "<p>" + (proxima ? '<span class="proxima">Próxima:</span> ' : "") + A.chip(A.severidadMayor(e)) +
+            "<strong>" + A.iconoEvento(e) + A.esc(A.nombre(e)) + "</strong>. " + A.periodo(e) +
             '. <a href="./">Texto del aviso en el inicio</a> o <a href="' + A.esc(e.x.url) + '" target="_blank" rel="noopener">XML original del SMN</a></p>';
         }).join("") +
-        '<p class="nota">Alerta vigente para el partido. Fuente: Servicio Meteorológico Nacional, licencia CC BY 4.0.</p>';
+        '<p class="nota">' + (!s.proximas.length ? "Alerta vigente" : !s.vigentes.length ? "Alerta próxima" : "Alertas vigentes y próximas") +
+        " para el partido. Fuente: Servicio Meteorológico Nacional, licencia CC BY 4.0.</p>";
       el.querySelector(".cerrar").addEventListener("click", function () { el.hidden = true; el.dataset.cerrado = "1"; });
       el.hidden = false;
     }).catch(function () { el.hidden = true; });
