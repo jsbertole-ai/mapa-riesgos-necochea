@@ -21,6 +21,12 @@
     return m ? m[3] + "/" + m[2] + "/" + m[1] + " " + m[4] + ":" + m[5] : esc(iso || "s/d");
   }
 
+  // Lo mismo sin el año, para el resumen: "29/09 09:00".
+  function fechaCorta(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso || "");
+    return m ? m[3] + "/" + m[2] + " " + m[4] + ":" + m[5] : esc(iso || "s/d");
+  }
+
   function lista(xs) {
     return xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " y " + xs[xs.length - 1];
   }
@@ -74,13 +80,23 @@
     return quedan.sort(function (p, q) { return p.hasta - q.hasta; });
   }
 
-  // Vigente: empezó antes de ahora y termina después.
+  // Vigente: empezó antes de ahora y termina después. Próxima: el SMN ya la emitió y todavía no empezó (decisión de
+  // Sebastián, 30/11/2026: "la página debe informar ello... sino no estamos haciendo prevención").
+  // Las dos salen de los mensajes que el canal del SMN sigue publicando ("en_canal", lo anota el archivador): el SMN
+  // deja en el canal solo la última versión de cada alerta, así que una versión reemplazada no vuelve a aparecer. Una
+  // copia del archivo anterior a "en_canal" se lee como antes: solo vigentes, por la hora, y sin anunciar próximas.
   function estado(a, ahora) {
     const eps = episodios(a);
     const t = ahora == null ? Date.now() : ahora;
-    const vigentes = unirSuperpuestos(eps.filter(function (e) { return e.desde <= t && e.hasta > t; }));
+    const conCanal = Array.isArray(a.en_canal);
+    const actuales = !conCanal ? eps : episodios({
+      alertas: (a.alertas || []).filter(function (x) { return a.en_canal.indexOf(x.id) >= 0; }),
+    });
+    const vigentes = unirSuperpuestos(actuales.filter(function (e) { return e.desde <= t && e.hasta > t; }));
+    const proximas = !conCanal ? [] : unirSuperpuestos(actuales.filter(function (e) { return e.desde > t; }))
+      .sort(function (p, q) { return p.desde - q.desde; });
     const ultima = eps.slice().sort(function (p, q) { return (q.x.enviado || "").localeCompare(p.x.enviado || ""); })[0] || null;
-    return { vigentes: vigentes, ultima: ultima };
+    return { vigentes: vigentes, proximas: proximas, conCanal: conCanal, ultima: ultima };
   }
 
   const ORDEN = ["Menor", "Moderada", "Severa", "Extrema"];
@@ -148,12 +164,13 @@
     return '<a href="' + esc(e.x.url) + '" target="_blank" rel="noopener">' + texto + "</a>";
   }
 
-  function fichaVigente(e, compacto) {
+  function ficha(e, compacto, proxima) {
     const texto = !e.x.descripcion ? "" : compacto
       ? '<p class="alerta-dato alerta-descripcion">' + esc(e.x.descripcion) + "</p>"
       : '<details class="alerta-texto"><summary>Texto del aviso</summary><p>' + esc(e.x.descripcion) + "</p></details>";
     return '<div class="alerta-smn">' +
-      '<p class="alerta-dato"><strong>' + esc(nombre(e)) + "</strong>. " + periodo(e) + ".</p>" +
+      '<p class="alerta-dato">' + (proxima ? '<span class="alerta-proxima">Próxima.</span> ' : "") +
+      "<strong>" + esc(nombre(e)) + "</strong>. " + periodo(e) + ".</p>" +
       '<p class="alerta-dato">' + alcanzadas(e) + ".</p>" + texto +
       '<p class="alerta-dato alerta-xml">Emitido el ' + fechaHora(e.x.enviado) + ". " + enlaceXML(e, "Aviso original del SMN") +
       " (archivo XML; algunos navegadores lo muestran sin formato).</p>" +
@@ -165,17 +182,26 @@
    * "conexion" es false cuando se muestra la copia guardada. */
   function bloque(a, ahora, conexion, compacto) {
     const s = estado(a, ahora);
+    const nv = s.vigentes.length, np = s.proximas.length;
     let resumen, cuerpo;
-    if (s.vigentes.length) {
-      resumen = '<h2 class="alertas-titulo">' + (s.vigentes.length === 1 ? "Alerta vigente del SMN" : s.vigentes.length + " alertas vigentes del SMN") +
-        " para el partido</h2>" +
-        s.vigentes.map(function (e) {
-          return '<span class="alerta-cabeza">' + chip(severidadMayor(e)) + '<strong class="alerta-evento">' + iconoEvento(e) + esc(nombre(e)) + "</strong></span>";
-        }).join("");
-      cuerpo = s.vigentes.map(function (e) { return fichaVigente(e, compacto); }).join("");
+    if (nv || np) {
+      const titulo = !np ? (nv === 1 ? "Alerta vigente del SMN" : nv + " alertas vigentes del SMN") + " para el partido"
+        : !nv ? (np === 1 ? "Alerta próxima del SMN" : np + " alertas próximas del SMN") + " para el partido"
+        : "Alertas del SMN para el partido: " + (nv === 1 ? "una vigente" : nv + " vigentes") + " y " + (np === 1 ? "una próxima" : np + " próximas");
+      const cabeza = function (e, proxima) {
+        return '<span class="alerta-cabeza' + (proxima ? " alerta-cabeza-proxima" : "") + '">' + chip(severidadMayor(e)) +
+          '<strong class="alerta-evento">' + iconoEvento(e) + esc(nombre(e)) + "</strong>" +
+          (proxima ? '<span class="alerta-cuando">desde el ' + fechaCorta(e.x.inicio) + "</span>" : "") + "</span>";
+      };
+      resumen = '<h2 class="alertas-titulo">' + titulo + "</h2>" +
+        s.vigentes.map(function (e) { return cabeza(e, false); }).join("") +
+        s.proximas.map(function (e) { return cabeza(e, true); }).join("");
+      cuerpo = s.vigentes.map(function (e) { return ficha(e, compacto, false); }).join("") +
+        s.proximas.map(function (e) { return ficha(e, compacto, true); }).join("");
     } else {
       const u = s.ultima;
-      resumen = '<h2 class="alertas-titulo">Sin alertas vigentes del SMN para el partido</h2>' +
+      resumen = '<h2 class="alertas-titulo">' + (s.conCanal ? "Sin alertas vigentes ni próximas del SMN para el partido"
+        : "Sin alertas vigentes del SMN para el partido") + "</h2>" +
         (u ? '<span class="alerta-dato">Última: ' + esc(nombre(u)) + ", emitida el " + fechaHora(u.x.enviado) + "</span>" : "");
       cuerpo = u
         ? '<p class="alerta-dato">Última alerta emitida: <strong>' + esc(nombre(u)) + "</strong>, " + esc(nivel(severidadMayor(u)).toLowerCase()) +
@@ -219,6 +245,6 @@
   }
 
   window.AlertasSMN = { cargar: cargar, episodios: episodios, estado: estado, bloque: bloque, montar: montar,
-                        fechaHora: fechaHora, esc: esc, nombre: nombre, severidadMayor: severidadMayor, nivel: nivel, chip: chip, periodo: periodo,
+                        fechaHora: fechaHora, fechaCorta: fechaCorta, esc: esc, nombre: nombre, severidadMayor: severidadMayor, nivel: nivel, chip: chip, periodo: periodo,
                         iconoEvento: iconoEvento };
 })();

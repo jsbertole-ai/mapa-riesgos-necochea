@@ -5,8 +5,11 @@ Uso:  python3 scripts/archivar_alertas_smn.py
 Lee el canal de alertas del SMN en formato CAP 1.2 (https://ssl.smn.gob.ar/CAP/AR.php),
 que declara "Licencia CC BY 4.0", baja cada alerta o aviso vigente y guarda en
 docs/datos/alertas_smn.json los que alcanzan al partido de Necochea. El canal solo
-muestra lo vigente: el archivo se arma hacia adelante, desde el día en que se encendió
-(ver "desde"). Una GitHub Action lo corre cada hora (.github/workflows/alertas-smn.yml).
+muestra lo vigente y lo ya emitido para más adelante, y de cada alerta solo la última versión:
+el archivo se arma hacia adelante, desde el día en que se encendió (ver "desde"), y anota en
+"en_canal" cuáles de sus mensajes siguen publicados, para que el sitio muestre las alertas
+vigentes y las próximas sin versiones viejas. Una GitHub Action lo corre cada hora
+(.github/workflows/alertas-smn.yml).
 
 "Alcanza al partido" quiere decir que el polígono de la alerta y el límite del partido
 se tocan: algún vértice del límite (uno de cada diez, cada 100 m aproximadamente) cae
@@ -14,11 +17,12 @@ dentro del polígono, o algún vértice del polígono cae dentro del partido. Ad
 anotan las localidades del IGN que quedan dentro. No se deduce el color de la alerta:
 se guarda la severidad del estándar CAP y el titular tal como lo escribe el SMN.
 
-El archivo solo cambia cuando entra una alerta nueva: no guarda la hora de cada consulta,
-para no generar un commit en cada pasada.
+El archivo solo cambia cuando entra una alerta nueva o cambia "en_canal": no guarda la hora
+de cada consulta, para no generar un commit en cada pasada.
 """
 
 import datetime as dt
+import re
 import sys
 import time
 import xml.etree.ElementTree as ET
@@ -29,6 +33,10 @@ from comun import (SITIO_DATOS, ErrorRed, aviso, caja_envolvente, cargar_limite,
 CANAL = "https://ssl.smn.gob.ar/CAP/AR.php"
 ARCHIVO = SITIO_DATOS / "alertas_smn.json"
 INTENTOS_CANAL = 3  # lecturas del canal antes de dar la corrida por fallida
+ENLACE_HTML = re.compile(r'href="(https?://[^"\s]+/feeds/CAP/[^"\s]+\.xml)"')
+NOTA_EN_CANAL = ("Identificadores de los mensajes de este archivo que el canal del SMN publicaba en su última lectura: "
+                 "las alertas vigentes y las próximas. El SMN deja en el canal solo la última versión de cada alerta, "
+                 "así que una versión reemplazada sale de esta lista aunque su vigencia no haya terminado.")
 ESPERA_CANAL = 60  # segundos entre una lectura fallida y la siguiente
 NS = {"cap": "urn:oasis:names:tc:emergency:cap:1.2"}
 SEVERIDAD = {"Minor": "Menor", "Moderate": "Moderada", "Severe": "Severa", "Extreme": "Extrema", "Unknown": "Desconocida"}
@@ -65,6 +73,30 @@ def alcance(geom, limite, caja, muestra, localidades):
     }
 
 
+def enlaces_del_canal(contenido):
+    """Enlaces a los mensajes CAP del canal.
+
+    El SMN responde el canal a veces en XML (RSS) y a veces con una página HTML para personas que trae los mismos
+    enlaces (comprobado el 30/11/2026: 5 de 18 pedidos vinieron en XML, pidiera lo que pidiera el encabezado Accept;
+    era la causa del error "mismatched tag: line 73"). Se leen de cualquiera de las dos. Si la respuesta no es el
+    canal (otra página, un error del servidor), se avisa con ValueError para reintentar: un canal vacío por error
+    haría desaparecer del sitio las alertas en curso.
+    """
+    try:
+        canal = ET.fromstring(contenido)
+    except ET.ParseError:
+        canal = None
+    if canal is not None and canal.find("channel") is not None:
+        return sorted({(i.findtext("link") or "").strip() for i in canal.iter("item")} - {""})
+    texto_html = contenido.decode("utf-8", "replace")
+    if "RSS CAP" not in texto_html:
+        raise ValueError("la respuesta no es el canal del SMN ni en XML ni en HTML")
+    enlaces = sorted(set(ENLACE_HTML.findall(texto_html)))
+    if not enlaces and 'class="item"' in texto_html:
+        raise ValueError("la página del canal tiene avisos pero ningún enlace a un mensaje CAP")
+    return enlaces
+
+
 def main():
     limite, caja = cargar_limite()
     muestra = [(x, y) for i, (x, y, *_) in enumerate(vertices(limite)) if i % 10 == 0]
@@ -82,20 +114,22 @@ def main():
     }
     conocidas = {a["id"] for a in archivo["alertas"]}
 
-    # Entre el 22 y el 25/11/2026 el canal devolvió cuatro veces un XML que no se pudo leer y en la corrida
-    # siguiente respondió bien: se reintenta antes de dar la corrida por fallida.
+    # Si la respuesta no es el canal (ver enlaces_del_canal), se reintenta antes de dar la corrida por fallida.
     for intento in range(1, INTENTOS_CANAL + 1):
         try:
-            canal = ET.fromstring(descargar(CANAL, timeout=60, reintentos=2))
+            enlaces = enlaces_del_canal(descargar(CANAL, timeout=60, reintentos=2))
             break
-        except (ErrorRed, ET.ParseError) as e:
+        except (ErrorRed, ValueError) as e:
             if intento == INTENTOS_CANAL:
                 aviso(f"No se pudo leer el canal del SMN en {INTENTOS_CANAL} intentos: {e}")
                 return 1
             aviso(f"No se pudo leer el canal del SMN (intento {intento} de {INTENTOS_CANAL}): {e}; "
                   f"reintento en {ESPERA_CANAL} s")
             time.sleep(ESPERA_CANAL)
-    enlaces = sorted({(i.findtext("link") or "").strip() for i in canal.iter("item")} - {""})
+    # Mensajes del archivo que el canal sigue publicando ("en_canal"): de ahí salen las alertas vigentes y próximas
+    # del sitio. Si un mensaje conocido no se puede leer esta vez, cuenta igual: su enlace sigue en el canal.
+    por_url = {a["url"]: a["id"] for a in archivo["alertas"]}
+    en_canal = set()
     nuevas, errores = 0, 0
     for url in enlaces:
         time.sleep(0.5)
@@ -104,9 +138,14 @@ def main():
         except (ErrorRed, ET.ParseError) as e:
             aviso(f"{url}: {e}")
             errores += 1
+            if url in por_url:
+                en_canal.add(por_url[url])
             continue
         identificador = texto(alerta, "identifier")
-        if not identificador or identificador in conocidas:
+        if not identificador:
+            continue
+        if identificador in conocidas:
+            en_canal.add(identificador)
             continue
         for info in alerta.findall("cap:info", NS):
             zonas = []
@@ -138,13 +177,17 @@ def main():
                 "url": url,
             })
             conocidas.add(identificador)
+            en_canal.add(identificador)
             nuevas += 1
             break
     archivo["alertas"].sort(key=lambda a: a.get("enviado") or "")
-    if nuevas or not ARCHIVO.exists():
+    cambio_canal = archivo.get("en_canal") != sorted(en_canal)
+    archivo["en_canal"] = sorted(en_canal)
+    archivo["en_canal_nota"] = NOTA_EN_CANAL
+    if nuevas or cambio_canal or not ARCHIVO.exists():
         escribir_json(ARCHIVO, archivo)
-    print(f"Canal del SMN: {len(enlaces)} alertas y avisos vigentes; {nuevas} nuevas para el partido; "
-          f"{len(archivo['alertas'])} en el archivo desde {archivo['desde']}."
+    print(f"Canal del SMN: {len(enlaces)} alertas y avisos publicados; {nuevas} nuevas para el partido; "
+          f"{len(en_canal)} del partido siguen en el canal; {len(archivo['alertas'])} en el archivo desde {archivo['desde']}."
           + (f" {errores} no se pudieron leer." if errores else ""))
     return 0
 
