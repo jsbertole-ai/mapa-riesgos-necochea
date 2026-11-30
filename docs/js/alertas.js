@@ -44,8 +44,9 @@
     const grupos = {};
     (a.alertas || []).forEach(function (x) {
       const k = [x.tipo, x.evento, x.inicio, x.fin].join("|");
-      const e = grupos[k] || (grupos[k] = { x: x, localidades: {}, todo: false, severidades: {} });
+      const e = grupos[k] || (grupos[k] = { x: x, primero: x.enviado || "", localidades: {}, todo: false, severidades: {} });
       if ((x.enviado || "") > (e.x.enviado || "")) e.x = x;
+      if ((x.enviado || "") < e.primero) e.primero = x.enviado || "";
       (x.localidades || []).forEach(function (l) { e.localidades[l] = true; });
       if (x.alcance === "todo el partido") e.todo = true;
       if (x.severidad) e.severidades[x.severidad] = true;
@@ -56,7 +57,7 @@
         x: e.x, todo: e.todo,
         localidades: Object.keys(e.localidades).sort(),
         severidades: Object.keys(e.severidades),
-        desde: Date.parse(e.x.inicio), hasta: Date.parse(e.x.fin),
+        desde: Date.parse(e.x.inicio), hasta: Date.parse(e.x.fin), emitida: Date.parse(e.primero),
       };
     });
   }
@@ -80,23 +81,27 @@
     return quedan.sort(function (p, q) { return p.hasta - q.hasta; });
   }
 
-  // Vigente: empezó antes de ahora y termina después. Próxima: el SMN ya la emitió y todavía no empezó (decisión de
-  // Sebastián, 30/11/2026: "la página debe informar ello... sino no estamos haciendo prevención").
-  // Las dos salen de los mensajes que el canal del SMN sigue publicando ("en_canal", lo anota el archivador): el SMN
+  // Una alerta rige desde que el SMN la emite hasta que vence, aunque el fenómeno se espere para más tarde (decisión de
+  // Sebastián, 30/11/2026: "el alerta debe publicarse desde su conocimiento no a partir del minuto que comienza el hecho
+  // porque sino no es una alerta"). Es lo que dice el estándar CAP: el aviso rige desde "effective" (si falta, "sent")
+  // hasta "expires", y "onset" es el comienzo esperado del fenómeno ("inicio" en el archivo).
+  // Las alertas salen de los mensajes que el canal del SMN sigue publicando ("en_canal", lo anota el archivador): el SMN
   // deja en el canal solo la última versión de cada alerta, así que una versión reemplazada no vuelve a aparecer. Una
-  // copia del archivo anterior a "en_canal" se lee como antes: solo vigentes, por la hora, y sin anunciar próximas.
+  // copia del archivo anterior a "en_canal" se lee como antes, por la hora del fenómeno: sin saber qué sigue publicado,
+  // contar desde la emisión haría reaparecer las versiones reemplazadas.
   function estado(a, ahora) {
     const eps = episodios(a);
     const t = ahora == null ? Date.now() : ahora;
     const conCanal = Array.isArray(a.en_canal);
-    const actuales = !conCanal ? eps : episodios({
-      alertas: (a.alertas || []).filter(function (x) { return a.en_canal.indexOf(x.id) >= 0; }),
-    });
-    const vigentes = unirSuperpuestos(actuales.filter(function (e) { return e.desde <= t && e.hasta > t; }));
-    const proximas = !conCanal ? [] : unirSuperpuestos(actuales.filter(function (e) { return e.desde > t; }))
-      .sort(function (p, q) { return p.desde - q.desde; });
+    const vigentes = !conCanal
+      ? unirSuperpuestos(eps.filter(function (e) { return e.desde <= t && e.hasta > t; }))
+      : unirSuperpuestos(episodios({
+          alertas: (a.alertas || []).filter(function (x) { return a.en_canal.indexOf(x.id) >= 0; }),
+        }).filter(function (e) { return e.emitida <= t && e.hasta > t; }))
+          .sort(function (p, q) { return p.desde - q.desde || p.hasta - q.hasta; });
+    vigentes.forEach(function (e) { e.empezo = e.desde <= t; });
     const ultima = eps.slice().sort(function (p, q) { return (q.x.enviado || "").localeCompare(p.x.enviado || ""); })[0] || null;
-    return { vigentes: vigentes, proximas: proximas, conCanal: conCanal, ultima: ultima };
+    return { vigentes: vigentes, conCanal: conCanal, ultima: ultima };
   }
 
   const ORDEN = ["Menor", "Moderada", "Severa", "Extrema"];
@@ -124,18 +129,31 @@
       "</svg>" + esc(nivel(sev)) + "</span>";
   }
 
+  // En las alertas de viento se suma el sector que dice el texto del SMN ("vientos del sudeste" pasa a "Viento del SE";
+  // decisión de Sebastián, 30/11/2026). Si el texto no lo dice, va sin sector.
+  const SECTOR = { norte: "N", sur: "S", este: "E", oeste: "O", noreste: "NE", nordeste: "NE", noroeste: "NO",
+    sudeste: "SE", sureste: "SE", sudoeste: "SO", suroeste: "SO" };
+  function sectorViento(e) {
+    const m = /vientos?\s+del\s+(?:sector\s+)?(noreste|nordeste|noroeste|sudeste|sureste|sudoeste|suroeste|norte|sur|este|oeste)\b/i
+      .exec(e.x.descripcion || "");
+    return m ? SECTOR[m[1].toLowerCase()] : null;
+  }
+
   function nombre(e) {
-    return e.x.tipo === "alerta" ? e.x.evento : e.x.titular || e.x.evento;
+    const base = e.x.tipo === "alerta" ? e.x.evento : e.x.titular || e.x.evento;
+    const sector = /viento/i.test(base) ? sectorViento(e) : null;
+    return sector ? base + " del " + sector : base;
   }
 
   // Ícono del fenómeno, con dibujos de Lucide (vendor/lucide/iconos.js). Decisiones de Sebastián, 28/11/2026: calor,
   // termómetro con sol; tormentas, nube con rayo solo si el texto del SMN habla de actividad eléctrica ("el ícono de
-  // tormentas no puede ir con un rayo a menos que sea eléctrica") y, si no, nube con lluvia y viento.
-  // Un fenómeno sin ícono asignado va sin ícono.
+  // tormentas no puede ir con un rayo a menos que sea eléctrica") y, si no, nube con lluvia y viento. 30/11/2026: viento,
+  // el mismo dibujo simple que el inventario usa para "Vendaval". Un fenómeno sin ícono asignado va sin ícono.
   function claveIcono(e) {
     const texto = (e.x.evento || "") + " " + (e.x.titular || "");
     if (/calor/i.test(texto)) return "thermometer-sun";
     if (/tormenta/i.test(texto)) return /actividad el[ée]ctrica/i.test(e.x.descripcion || "") ? "cloud-lightning" : "cloud-rain-wind";
+    if (/viento/i.test(texto)) return "wind";
     return null;
   }
   function iconoEvento(e) {
@@ -164,13 +182,12 @@
     return '<a href="' + esc(e.x.url) + '" target="_blank" rel="noopener">' + texto + "</a>";
   }
 
-  function ficha(e, compacto, proxima) {
+  function ficha(e, compacto) {
     const texto = !e.x.descripcion ? "" : compacto
       ? '<p class="alerta-dato alerta-descripcion">' + esc(e.x.descripcion) + "</p>"
       : '<details class="alerta-texto"><summary>Texto del aviso</summary><p>' + esc(e.x.descripcion) + "</p></details>";
     return '<div class="alerta-smn">' +
-      '<p class="alerta-dato">' + (proxima ? '<span class="alerta-proxima">Próxima.</span> ' : "") +
-      "<strong>" + esc(nombre(e)) + "</strong>. " + periodo(e) + ".</p>" +
+      '<p class="alerta-dato"><strong>' + esc(nombre(e)) + "</strong>. " + periodo(e) + ".</p>" +
       '<p class="alerta-dato">' + alcanzadas(e) + ".</p>" + texto +
       '<p class="alerta-dato alerta-xml">Emitido el ' + fechaHora(e.x.enviado) + ". " + enlaceXML(e, "Aviso original del SMN") +
       " (archivo XML; algunos navegadores lo muestran sin formato).</p>" +
@@ -182,26 +199,19 @@
    * "conexion" es false cuando se muestra la copia guardada. */
   function bloque(a, ahora, conexion, compacto) {
     const s = estado(a, ahora);
-    const nv = s.vigentes.length, np = s.proximas.length;
     let resumen, cuerpo;
-    if (nv || np) {
-      const titulo = !np ? (nv === 1 ? "Alerta vigente del SMN" : nv + " alertas vigentes del SMN") + " para el partido"
-        : !nv ? (np === 1 ? "Alerta próxima del SMN" : np + " alertas próximas del SMN") + " para el partido"
-        : "Alertas del SMN para el partido: " + (nv === 1 ? "una vigente" : nv + " vigentes") + " y " + (np === 1 ? "una próxima" : np + " próximas");
-      const cabeza = function (e, proxima) {
-        return '<span class="alerta-cabeza' + (proxima ? " alerta-cabeza-proxima" : "") + '">' + chip(severidadMayor(e)) +
-          '<strong class="alerta-evento">' + iconoEvento(e) + esc(nombre(e)) + "</strong>" +
-          (proxima ? '<span class="alerta-cuando">desde el ' + fechaCorta(e.x.inicio) + "</span>" : "") + "</span>";
-      };
-      resumen = '<h2 class="alertas-titulo">' + titulo + "</h2>" +
-        s.vigentes.map(function (e) { return cabeza(e, false); }).join("") +
-        s.proximas.map(function (e) { return cabeza(e, true); }).join("");
-      cuerpo = s.vigentes.map(function (e) { return ficha(e, compacto, false); }).join("") +
-        s.proximas.map(function (e) { return ficha(e, compacto, true); }).join("");
+    if (s.vigentes.length) {
+      // Al lado del nombre, cuándo: "desde" si el fenómeno todavía no empezó y "hasta" si ya empezó.
+      resumen = '<h2 class="alertas-titulo">' + (s.vigentes.length === 1 ? "Alerta vigente del SMN" : s.vigentes.length + " alertas vigentes del SMN") +
+        " para el partido</h2>" +
+        s.vigentes.map(function (e) {
+          return '<span class="alerta-cabeza">' + chip(severidadMayor(e)) + '<strong class="alerta-evento">' + iconoEvento(e) + esc(nombre(e)) + "</strong>" +
+            '<span class="alerta-cuando">' + (e.empezo ? "hasta el " + fechaCorta(e.x.fin) : "desde el " + fechaCorta(e.x.inicio)) + "</span></span>";
+        }).join("");
+      cuerpo = s.vigentes.map(function (e) { return ficha(e, compacto); }).join("");
     } else {
       const u = s.ultima;
-      resumen = '<h2 class="alertas-titulo">' + (s.conCanal ? "Sin alertas vigentes ni próximas del SMN para el partido"
-        : "Sin alertas vigentes del SMN para el partido") + "</h2>" +
+      resumen = '<h2 class="alertas-titulo">Sin alertas vigentes del SMN para el partido</h2>' +
         (u ? '<span class="alerta-dato">Última: ' + esc(nombre(u)) + ", emitida el " + fechaHora(u.x.enviado) + "</span>" : "");
       cuerpo = u
         ? '<p class="alerta-dato">Última alerta emitida: <strong>' + esc(nombre(u)) + "</strong>, " + esc(nivel(severidadMayor(u)).toLowerCase()) +
