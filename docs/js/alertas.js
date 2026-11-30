@@ -129,18 +129,31 @@
       "</svg>" + esc(nivel(sev)) + "</span>";
   }
 
+  // En las alertas de viento se suma el sector que dice el texto del SMN ("vientos del sudeste" pasa a "Viento del SE";
+  // decisión de Sebastián, 30/11/2026). Si el texto no lo dice, va sin sector.
+  const SECTOR = { norte: "N", sur: "S", este: "E", oeste: "O", noreste: "NE", nordeste: "NE", noroeste: "NO",
+    sudeste: "SE", sureste: "SE", sudoeste: "SO", suroeste: "SO" };
+  function sectorViento(e) {
+    const m = /vientos?\s+del\s+(?:sector\s+)?(noreste|nordeste|noroeste|sudeste|sureste|sudoeste|suroeste|norte|sur|este|oeste)\b/i
+      .exec(e.x.descripcion || "");
+    return m ? SECTOR[m[1].toLowerCase()] : null;
+  }
+
   function nombre(e) {
-    return e.x.tipo === "alerta" ? e.x.evento : e.x.titular || e.x.evento;
+    const base = e.x.tipo === "alerta" ? e.x.evento : e.x.titular || e.x.evento;
+    const sector = /viento/i.test(base) ? sectorViento(e) : null;
+    return sector ? base + " del " + sector : base;
   }
 
   // Ícono del fenómeno, con dibujos de Lucide (vendor/lucide/iconos.js). Decisiones de Sebastián, 28/11/2026: calor,
   // termómetro con sol; tormentas, nube con rayo solo si el texto del SMN habla de actividad eléctrica ("el ícono de
-  // tormentas no puede ir con un rayo a menos que sea eléctrica") y, si no, nube con lluvia y viento.
-  // Un fenómeno sin ícono asignado va sin ícono.
+  // tormentas no puede ir con un rayo a menos que sea eléctrica") y, si no, nube con lluvia y viento. 30/11/2026: viento,
+  // el mismo dibujo simple que el inventario usa para "Vendaval". Un fenómeno sin ícono asignado va sin ícono.
   function claveIcono(e) {
     const texto = (e.x.evento || "") + " " + (e.x.titular || "");
     if (/calor/i.test(texto)) return "thermometer-sun";
     if (/tormenta/i.test(texto)) return /actividad el[ée]ctrica/i.test(e.x.descripcion || "") ? "cloud-lightning" : "cloud-rain-wind";
+    if (/viento/i.test(texto)) return "wind";
     return null;
   }
   function iconoEvento(e) {
