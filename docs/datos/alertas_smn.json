@@ -5280,13 +5280,139 @@
       ],
       "referencias": "smn@smn.gob.ar,urn:oid:2.49.0.1.32.0.2026.11.29.21.21.24,2026-11-29T21:21:24-03:00",
       "url": "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/CAP_20261130092907_Tormenta_Llanura_alertas_alertas_35.xml"
+    },
+    {
+      "id": "urn:oid:2.49.0.1.32.0.2026.11.30.20.50.58.44",
+      "tipo": "alerta",
+      "mensaje": "Actualización",
+      "enviado": "2026-11-30T20:50:58-03:00",
+      "evento": "Tormentas",
+      "titular": "Tormentas",
+      "descripcion": "El área puede ser afectada por tormentas aisladas de variada intensidad, algunas localmente fuertes. Las mismas podrían estar acompañadas por precipitaciones intensas en cortos períodos, ocasional caída de granizo, ráfagas de hasta 90 km/h y frecuente actividad eléctrica. Se esperan valores de precipitación acumulada entre 20 y 60 mm, que pueden ser superados en forma puntual.",
+      "severidad": "Moderada",
+      "certeza": "Probable",
+      "urgencia": "Futura",
+      "inicio": "2026-11-30T21:00:00-03:00",
+      "fin": "2026-12-01T02:59:59-03:00",
+      "alcance": "parte del partido",
+      "localidades": [
+        "Energía",
+        "Necochea - Quequén"
+      ],
+      "referencias": "smn@smn.gob.ar,urn:oid:2.49.0.1.32.0.2026.11.30.13.57.33,2026-11-30T13:57:33-03:00",
+      "url": "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/CAP_20261130205108_Tormenta_Llanura_alertas_alertas_44.xml"
+    },
+    {
+      "id": "urn:oid:2.49.0.1.32.0.2026.11.30.20.50.58.49",
+      "tipo": "alerta",
+      "mensaje": "Actualización",
+      "enviado": "2026-11-30T20:50:58-03:00",
+      "evento": "Tormentas",
+      "titular": "Tormentas",
+      "descripcion": "El área puede ser afectada por tormentas aisladas de variada intensidad, algunas localmente fuertes. Las mismas podrían estar acompañadas por precipitaciones intensas en cortos períodos, ocasional caída de granizo, ráfagas de hasta 90 km/h y frecuente actividad eléctrica. Se esperan valores de precipitación acumulada entre 20 y 60 mm, que pueden ser superados en forma puntual.",
+      "severidad": "Moderada",
+      "certeza": "Probable",
+      "urgencia": "Futura",
+      "inicio": "2026-11-30T21:00:00-03:00",
+      "fin": "2026-12-01T02:59:59-03:00",
+      "alcance": "parte del partido",
+      "localidades": [
+        "Claraz",
+        "Juan N. Fernández",
+        "Nicanor Olivera",
+        "Ramón Santamarina"
+      ],
+      "referencias": "smn@smn.gob.ar,urn:oid:2.49.0.1.32.0.2026.11.30.13.57.33,2026-11-30T13:57:33-03:00",
+      "url": "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/CAP_20261130205108_Tormenta_Llanura_alertas_alertas_49.xml"
+    },
+    {
+      "id": "urn:oid:2.49.0.1.32.0.2026.11.30.20.51.00.11",
+      "tipo": "alerta",
+      "mensaje": "Actualización",
+      "enviado": "2026-11-30T20:51:00-03:00",
+      "evento": "Viento",
+      "titular": "Viento",
+      "descripcion": "El área será afectada por vientos del sector sur, con velocidades entre 30 y 45 km/h con ráfagas que pueden alcanzar los 70 km/h.",
+      "severidad": "Moderada",
+      "certeza": "Probable",
+      "urgencia": "Futura",
+      "inicio": "2026-12-02T03:00:00-03:00",
+      "fin": "2026-12-02T08:59:59-03:00",
+      "alcance": "parte del partido",
+      "localidades": [],
+      "referencias": "smn@smn.gob.ar,urn:oid:2.49.0.1.32.0.2026.11.30.13.57.37,2026-11-30T13:57:37-03:00",
+      "url": "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/CAP_20261130205109_Viento_Llanura_alertas_alertas_11.xml"
+    },
+    {
+      "id": "urn:oid:2.49.0.1.32.0.2026.11.30.20.51.00.13",
+      "tipo": "alerta",
+      "mensaje": "Actualización",
+      "enviado": "2026-11-30T20:51:00-03:00",
+      "evento": "Viento",
+      "titular": "Viento",
+      "descripcion": "El área será afectada por vientos del sector sur, con velocidades entre 30 y 45 km/h con ráfagas que pueden alcanzar los 70 km/h.",
+      "severidad": "Moderada",
+      "certeza": "Probable",
+      "urgencia": "Futura",
+      "inicio": "2026-12-01T21:00:00-03:00",
+      "fin": "2026-12-02T08:59:59-03:00",
+      "alcance": "parte del partido",
+      "localidades": [
+        "Energía",
+        "Necochea - Quequén"
+      ],
+      "referencias": "smn@smn.gob.ar,urn:oid:2.49.0.1.32.0.2026.11.30.13.57.37,2026-11-30T13:57:37-03:00",
+      "url": "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/CAP_20261130205109_Viento_Llanura_alertas_alertas_13.xml"
+    },
+    {
+      "id": "urn:oid:2.49.0.1.32.0.2026.11.30.20.51.00.14",
+      "tipo": "alerta",
+      "mensaje": "Actualización",
+      "enviado": "2026-11-30T20:51:00-03:00",
+      "evento": "Viento",
+      "titular": "Viento",
+      "descripcion": "El área será afectada por vientos del sector sur, con velocidades entre 30 y 45 km/h con ráfagas que pueden alcanzar los 70 km/h.",
+      "severidad": "Moderada",
+      "certeza": "Probable",
+      "urgencia": "Futura",
+      "inicio": "2026-12-01T21:00:00-03:00",
+      "fin": "2026-12-02T08:59:59-03:00",
+      "alcance": "parte del partido",
+      "localidades": [
+        "Claraz",
+        "Juan N. Fernández",
+        "Nicanor Olivera",
+        "Ramón Santamarina"
+      ],
+      "referencias": "smn@smn.gob.ar,urn:oid:2.49.0.1.32.0.2026.11.30.13.57.37,2026-11-30T13:57:37-03:00",
+      "url": "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/CAP_20261130205109_Viento_Llanura_alertas_alertas_14.xml"
+    },
+    {
+      "id": "urn:oid:2.49.0.1.32.0.2026.11.30.20.51.00.9",
+      "tipo": "alerta",
+      "mensaje": "Actualización",
+      "enviado": "2026-11-30T20:51:00-03:00",
+      "evento": "Viento",
+      "titular": "Viento",
+      "descripcion": "El área será afectada por vientos del sector sur, con velocidades entre 30 y 45 km/h con ráfagas que pueden alcanzar los 70 km/h.",
+      "severidad": "Moderada",
+      "certeza": "Probable",
+      "urgencia": "Futura",
+      "inicio": "2026-12-02T03:00:00-03:00",
+      "fin": "2026-12-02T08:59:59-03:00",
+      "alcance": "parte del partido",
+      "localidades": [],
+      "referencias": "smn@smn.gob.ar,urn:oid:2.49.0.1.32.0.2026.11.30.13.57.37,2026-11-30T13:57:37-03:00",
+      "url": "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/CAP_20261130205109_Viento_Llanura_alertas_alertas_9.xml"
     }
   ],
   "en_canal": [
-    "urn:oid:2.49.0.1.32.0.2026.11.30.09.27.49.4",
-    "urn:oid:2.49.0.1.32.0.2026.11.30.09.27.49.7",
-    "urn:oid:2.49.0.1.32.0.2026.11.30.09.28.00.34",
-    "urn:oid:2.49.0.1.32.0.2026.11.30.09.28.00.35"
+    "urn:oid:2.49.0.1.32.0.2026.11.30.20.50.58.44",
+    "urn:oid:2.49.0.1.32.0.2026.11.30.20.50.58.49",
+    "urn:oid:2.49.0.1.32.0.2026.11.30.20.51.00.11",
+    "urn:oid:2.49.0.1.32.0.2026.11.30.20.51.00.13",
+    "urn:oid:2.49.0.1.32.0.2026.11.30.20.51.00.14",
+    "urn:oid:2.49.0.1.32.0.2026.11.30.20.51.00.9"
   ],
-  "en_canal_nota": "Identificadores de los mensajes de este archivo que el canal del SMN publicaba en su última lectura: las alertas vigentes y las próximas. El SMN deja en el canal solo la última versión de cada alerta, así que una versión reemplazada sale de esta lista aunque su vigencia no haya terminado."
+  "en_canal_nota": "Identificadores de los mensajes de este archivo que el canal del SMN publicaba en su última lectura: las alertas vigentes, también las emitidas para más adelante. El SMN deja en el canal solo la última versión de cada alerta, así que una versión reemplazada sale de esta lista aunque su vigencia no haya terminado."
 }
