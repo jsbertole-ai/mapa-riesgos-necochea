@@ -5823,11 +5823,6 @@
       "url": "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/CAP_20261202154658_Viento_Llanura_alertas_alertas_44.xml"
     }
   ],
-  "en_canal": [
-    "urn:oid:2.49.0.1.32.0.2026.12.02.15.46.43.26",
-    "urn:oid:2.49.0.1.32.0.2026.12.02.15.46.43.27",
-    "urn:oid:2.49.0.1.32.0.2026.12.02.15.46.43.43",
-    "urn:oid:2.49.0.1.32.0.2026.12.02.15.46.43.44"
-  ],
+  "en_canal": [],
   "en_canal_nota": "Identificadores de los mensajes de este archivo que el canal del SMN publicaba en su última lectura: las alertas vigentes, también las emitidas para más adelante. El SMN deja en el canal solo la última versión de cada alerta, así que una versión reemplazada sale de esta lista aunque su vigencia no haya terminado."
 }
