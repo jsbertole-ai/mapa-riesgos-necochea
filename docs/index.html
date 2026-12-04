@@ -33,6 +33,7 @@
   --gas: #ff6fa5;          /* gasoductos */
   --evento: #ff8a4c;       /* eventos del inventario */
   --foco: #f2c14e;         /* focos de calor satelitales */
+  --panel: #0c131a;        /* fondo de la ventana de aviso */
   --titulo: "Josefin Sans", "Century Gothic", system-ui, sans-serif;
   --cuerpo: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --dato: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -243,6 +244,79 @@ h1 span { display: block; color: var(--costa); }
 .externo svg { flex: none; }
 .externo:hover { border-color: var(--foco); background: color-mix(in srgb, var(--foco) 14%, var(--negro)); }
 .externo:focus-visible { outline: 3px solid var(--rio); outline-offset: 3px; }
+/* Aviso antes de abrir Satellites on Fire (pedido de Sebastián, 04/12/2026): ventana flotante en la computadora;
+ * en el celular ocupa toda la pantalla, para que se lea como una página y los botones queden a mano. */
+html:has(.aviso[open]) { overflow: hidden; }
+.aviso {
+  width: min(32rem, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--foco) 55%, transparent);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--tinta);
+  font-family: var(--cuerpo);
+  line-height: 1.5;
+}
+.aviso[open] { display: flex; flex-direction: column; animation: aviso-entra 0.18s ease-out; }
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(6px); } }
+.aviso::backdrop { background: rgb(2 3 6 / 0.8); }
+.aviso-cuerpo { min-height: 0; overflow-y: auto; padding: 22px 24px 4px; }
+.aviso-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-family: var(--titulo);
+  font-weight: 600;
+  font-size: 1.1rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--foco);
+}
+.aviso-titulo svg { flex: none; }
+.aviso p { margin: 0 0 12px; font-size: 1.02rem; }
+.aviso .aviso-legal {
+  margin: 16px 0 12px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--tinta) 14%, transparent);
+  font-size: 0.8rem;
+  color: var(--tenue);
+}
+.aviso-legal a { color: var(--rio); text-underline-offset: 2px; white-space: nowrap; }
+.aviso-acciones { display: flex; justify-content: flex-end; gap: 10px; padding: 8px 24px 20px; }
+.aviso-acciones > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font: 600 1rem var(--cuerpo);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.aviso-volver { border: 1px solid color-mix(in srgb, var(--tinta) 30%, transparent); background: transparent; color: var(--tinta); }
+.aviso-volver:hover { border-color: var(--tinta); }
+.aviso-continuar { border: 1px solid var(--costa); background: var(--costa); color: var(--negro); }
+.aviso-continuar:hover { border-color: var(--tinta); background: var(--tinta); }
+.aviso a:focus-visible, .aviso button:focus-visible { outline: 3px solid var(--rio); outline-offset: 3px; }
+@media (max-width: 599px) {
+  .aviso {
+    width: 100%; max-width: none;
+    height: 100%; height: 100dvh; max-height: none;
+    margin: 0;
+    border: 0; border-radius: 0;
+  }
+  .aviso-cuerpo { flex: 1; padding: max(28px, env(safe-area-inset-top, 0px)) 20px 4px; }
+  .aviso p { font-size: 1.08rem; }
+  .aviso-acciones { padding: 12px 20px max(20px, env(safe-area-inset-bottom, 0px)); }
+  .aviso-acciones > * { flex: 1; }
+}
 .pie {
   position: relative;
   display: flex;
@@ -278,7 +352,8 @@ h1, .bajada, .herramienta { transition: opacity 0.9s ease, transform 0.9s ease; 
   h1 { font-size: clamp(2.2rem, 7vw, 4rem); }
 }
 @media (prefers-reduced-motion: reduce) {
-  h1, .bajada, .herramienta, .entrar, .entrar svg, .externo { transition: none; }
+  h1, .bajada, .herramienta, .entrar, .entrar svg, .externo, .aviso-acciones > * { transition: none; }
+  .aviso[open] { animation: none; }
 }
 </style>
 </head>
@@ -328,6 +403,30 @@ h1, .bajada, .herramienta { transition: opacity 0.9s ease, transform 0.9s ease; 
     <span><i class="punto evento"></i>Eventos: inventario local, 1980 a 2026</span>
   </footer>
 </main>
+
+<!-- Aviso antes de abrir Satellites on Fire (texto de Sebastián, 04/12/2026). Sin JavaScript, el botón abre el sitio directo.
+     De dónde sale cada afirmación: DATOS.md, amenaza "Incendios", "Aviso antes de abrir Satellites on Fire". -->
+<dialog class="aviso" id="aviso-sof" aria-labelledby="aviso-sof-titulo" aria-describedby="aviso-sof-texto">
+  <div class="aviso-cuerpo">
+    <h2 class="aviso-titulo" id="aviso-sof-titulo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>
+      Atención
+    </h2>
+    <div id="aviso-sof-texto">
+      <p>Para ver Necochea de cerca, buscar un lugar o ir a tu ubicación GPS, la página pide registrarse sin costo.</p>
+      <p>Se muestran detecciones satelitales de calor en tiempo real. No equivalen a incendios confirmados, pero las que contrastamos en el terreno marcaron cada foco con exactitud.</p>
+    </div>
+    <p class="aviso-legal">Satellites on Fire es un servicio de SOFARG S.A.S., con sede en Córdoba. Sus datos no son abiertos: los derechos son de la empresa o de terceros, y difundirlos requiere su autorización escrita.
+      <a href="https://app.satellitesonfire.com/terms-and-conditions" target="_blank" rel="noopener" aria-label="Términos y condiciones de Satellites on Fire (se abre en otra pestaña)">Términos y condiciones</a> ·
+      <a href="https://app.satellitesonfire.com/privacy-policy" target="_blank" rel="noopener" aria-label="Privacidad en Satellites on Fire (se abre en otra pestaña)">Privacidad</a></p>
+  </div>
+  <div class="aviso-acciones">
+    <button type="button" class="aviso-volver">Volver</button>
+    <a class="aviso-continuar" href="https://app.satellitesonfire.com/" target="_blank" rel="noopener" autofocus
+       aria-label="Continuar a Satellites on Fire (se abre en otra pestaña)">Continuar
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+  </div>
+</dialog>
 
 <script src="vendor/lucide/iconos.js"></script>
 <script src="js/alertas.js"></script>
@@ -828,6 +927,28 @@ void main() {
   setTimeout(() => escena.classList.add("titulo-listo", "texto-listo"), 9000);
 
 }).catch(() => document.getElementById("escena").classList.add("titulo-listo", "texto-listo"));
+</script>
+<script>
+// Aviso antes de abrir Satellites on Fire: el botón de la portada abre primero la ventana. Si el navegador no
+// tiene <dialog>, el enlace sigue funcionando como siempre.
+(function () {
+  const boton = document.querySelector("a.externo");
+  const aviso = document.getElementById("aviso-sof");
+  if (!boton || !aviso || typeof aviso.showModal !== "function") return;
+  // Con el aviso, el botón ya no abre otra pestaña de entrada: se lo dice también a los lectores de pantalla.
+  boton.setAttribute("aria-haspopup", "dialog");
+  boton.setAttribute("aria-label", "Incendios en tiempo real, en Satellites on Fire (sitio externo; antes se abre un aviso)");
+  boton.addEventListener("click", function (e) {
+    e.preventDefault();
+    aviso.showModal();
+  });
+  aviso.querySelector(".aviso-volver").addEventListener("click", () => aviso.close());
+  // "Continuar" abre el sitio en otra pestaña (lo hace el enlace) y cierra el aviso.
+  aviso.querySelector(".aviso-continuar").addEventListener("click", () => aviso.close());
+  // Un toque en el fondo oscurecido, fuera de la ventana, también la cierra.
+  aviso.addEventListener("click", (e) => { if (e.target === aviso) aviso.close(); });
+  aviso.addEventListener("close", () => boton.focus({ preventScroll: true }));
+})();
 </script>
 
 </body>
