@@ -250,6 +250,8 @@ No se encontró un producto abierto del INTA con superficie quemada para el sude
 
 **Estado de la amenaza "Incendios":** capa publicada con FIRMS (2.1), aclarando que muestra **focos de calor, no incendios**. La superficie quemada sigue **"pendiente de fuente"**.
 
+**Enlace a Satellites on Fire** (decisión de Sebastián, 04/12/2026, que prefiere esta fuente a FIRMS para el tiempo real porque "detecta mejor"): la portada suma un botón, "Focos de calor en tiempo real", que abre en otra pestaña la versión gratuita de https://app.satellitesonfire.com/. Es solo un enlace y no se copian sus datos, por dos motivos. Primero, sus términos y condiciones otorgan "una licencia de uso limitada, no exclusiva, revocable e intransferible" y prohíben "revender, sublicenciar, ceder, distribuir o permitir su uso por terceros no autorizados"; los leí el 04/12/2026 en el texto que trae la propia app, porque https://www.satellitesonfire.com/ respondió 403 al entorno. Segundo, la app pide los datos con inicio de sesión, no a una API pública. Que detecte antes que la NASA (en promedio 35 minutos) lo afirma la empresa; no encontré una verificación independiente. Para mostrar sus focos en el mapa haría falta su permiso por escrito.
+
 ---
 
 ## 3. Actividad portuaria e industrial
