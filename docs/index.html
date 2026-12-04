@@ -221,7 +221,8 @@ h1 span { display: block; color: var(--costa); }
 .entrar:hover { background: var(--tinta); }
 .entrar:hover svg { transform: translateX(4px); }
 .entrar:focus-visible { outline: 3px solid var(--rio); outline-offset: 3px; }
-/* Enlace a Satellites on Fire (pedido de Sebastián, 04/12/2026): focos de calor en tiempo real en un sitio externo.
+/* Enlace a Satellites on Fire (pedido de Sebastián, 04/12/2026): incendios en tiempo real en un sitio externo, con la
+ * llama de Lucide (la misma del inventario para "Incendio") en el color de los focos de calor.
  * Es solo un enlace: sus términos no permiten distribuir sus datos (ver DATOS.md, amenaza "Incendios"). */
 .externo {
   display: inline-flex;
@@ -238,7 +239,7 @@ h1 span { display: block; color: var(--costa); }
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 .externo small { display: block; font-weight: 400; font-size: 0.75rem; color: var(--tenue); }
-.externo .punto { margin-right: 0; flex: none; }
+.externo .llama { color: var(--foco); }
 .externo svg { flex: none; }
 .externo:hover { border-color: var(--foco); background: color-mix(in srgb, var(--foco) 14%, var(--negro)); }
 .externo:focus-visible { outline: 3px solid var(--rio); outline-offset: 3px; }
@@ -311,9 +312,9 @@ h1, .bajada, .herramienta { transition: opacity 0.9s ease, transform 0.9s ease; 
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
       <a class="externo" href="https://app.satellitesonfire.com/" target="_blank" rel="noopener"
-         aria-label="Focos de calor en tiempo real, en Satellites on Fire (sitio externo, se abre en otra pestaña)">
-        <i class="punto foco" aria-hidden="true"></i>
-        <span>Focos de calor en tiempo real<small>Satellites on Fire · sitio externo</small></span>
+         aria-label="Incendios en tiempo real, en Satellites on Fire (sitio externo, se abre en otra pestaña)">
+        <svg class="llama" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>
+        <span>Incendios en tiempo real<small>Satellites on Fire · sitio externo</small></span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
       </a>
     </div>
