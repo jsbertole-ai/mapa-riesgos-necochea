@@ -189,8 +189,11 @@
     return '<div class="alerta-smn">' +
       '<p class="alerta-dato"><strong>' + esc(nombre(e)) + "</strong>. " + periodo(e) + ".</p>" +
       '<p class="alerta-dato">' + alcanzadas(e) + ".</p>" + texto +
-      '<p class="alerta-dato alerta-xml">Emitido el ' + fechaHora(e.x.enviado) + ". " + enlaceXML(e, "Aviso original del SMN") +
-      " (archivo XML; algunos navegadores lo muestran sin formato).</p>" +
+      (e.x.carga_manual
+        ? '<p class="alerta-dato alerta-xml">Emitido el ' + fechaHora(e.x.enviado) + ". " + enlaceXML(e, "Avisos a corto plazo del SMN") +
+          ". Este aviso no llegó al canal de datos del SMN: se cargó a mano con el texto de su sitio.</p>"
+        : '<p class="alerta-dato alerta-xml">Emitido el ' + fechaHora(e.x.enviado) + ". " + enlaceXML(e, "Aviso original del SMN") +
+          " (archivo XML; algunos navegadores lo muestran sin formato).</p>") +
       "</div>";
   }
 
