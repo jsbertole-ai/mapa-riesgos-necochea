@@ -5893,8 +5893,29 @@
       "localidades": [],
       "referencias": "smn@smn.gob.ar,urn:oid:2.49.0.1.32.0.2026.12.04.20.52.08,2026-12-04T20:52:08-03:00",
       "url": "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/CAP_20261204214702_Tormenta_Patagonia_alertas_alertas_8.xml"
+    },
+    {
+      "id": "manual:smn-aviso-corto-plazo-2026-12-06T15:43",
+      "tipo": "aviso a corto plazo",
+      "mensaje": "Emisión",
+      "enviado": "2026-12-06T15:43:00-03:00",
+      "evento": "TORMENTAS FUERTES",
+      "titular": "TORMENTAS FUERTES CON RAFAGAS Y OCASIONAL CAIDA DE GRANIZO",
+      "descripcion": "TORMENTAS FUERTES CON RAFAGAS Y OCASIONAL CAIDA DE GRANIZO. Zonas: BUENOS AIRES: A. Gonzales Chaves - Gral Alvarado - Loberia - Necochea - San Cayetano - Tres Arroyos. Validez hasta: Dos (2) horas desde la emisión.",
+      "severidad": null,
+      "certeza": null,
+      "urgencia": null,
+      "inicio": "2026-12-06T15:43:00-03:00",
+      "fin": "2026-12-06T17:43:00-03:00",
+      "alcance": "todo el partido",
+      "localidades": [],
+      "referencias": null,
+      "url": "https://www.smn.gob.ar/avisos_a_corto_plazo",
+      "carga_manual": "Aviso publicado en el sitio del SMN que no llegó a su canal de datos CAP (vacío a las 16:38). Cargado a mano a pedido de Sebastián, el 06/12/2026, con el texto de una captura de la página de avisos a corto plazo del SMN. Se copia solo lo que muestra la página; la severidad no figura y no se deduce del color."
     }
   ],
-  "en_canal": [],
+  "en_canal": [
+    "manual:smn-aviso-corto-plazo-2026-12-06T15:43"
+  ],
   "en_canal_nota": "Identificadores de los mensajes de este archivo que el canal del SMN publicaba en su última lectura: las alertas vigentes, también las emitidas para más adelante. El SMN deja en el canal solo la última versión de cada alerta, así que una versión reemplazada sale de esta lista aunque su vigencia no haya terminado."
 }

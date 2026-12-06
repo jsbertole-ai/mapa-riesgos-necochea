@@ -180,6 +180,12 @@ def main():
             en_canal.add(identificador)
             nuevas += 1
             break
+    # Un aviso del SMN que no llegó al canal y se cargó a mano ("carga_manual", con su fuente) sigue en "en_canal"
+    # hasta que vence, para que el sitio lo muestre como vigente (pedido de Sebastián, 06/12/2026).
+    ahora = dt.datetime.now(dt.timezone.utc)
+    for a in archivo["alertas"]:
+        if a.get("carga_manual") and a.get("fin") and dt.datetime.fromisoformat(a["fin"]) > ahora:
+            en_canal.add(a["id"])
     archivo["alertas"].sort(key=lambda a: a.get("enviado") or "")
     cambio_canal = archivo.get("en_canal") != sorted(en_canal)
     archivo["en_canal"] = sorted(en_canal)
