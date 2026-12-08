@@ -190,8 +190,11 @@
       '<p class="alerta-dato"><strong>' + esc(nombre(e)) + "</strong>. " + periodo(e) + ".</p>" +
       '<p class="alerta-dato">' + alcanzadas(e) + ".</p>" + texto +
       (e.x.carga_manual
-        ? '<p class="alerta-dato alerta-xml">Emitido el ' + fechaHora(e.x.enviado) + ". " + enlaceXML(e, "Avisos a corto plazo del SMN") +
-          ". Este aviso no llegó al canal de datos del SMN: se cargó a mano con el texto de su sitio.</p>"
+        ? (e.x.cargado
+          ? '<p class="alerta-dato alerta-xml">Cargada a mano el ' + fechaHora(e.x.cargado) + " con lo que muestra el sitio del SMN, porque no llegó a su canal de datos. " +
+            enlaceXML(e, "Alertas en smn.gob.ar") + ".</p>"
+          : '<p class="alerta-dato alerta-xml">Emitido el ' + fechaHora(e.x.enviado) + ". " + enlaceXML(e, "Avisos a corto plazo del SMN") +
+            ". Este aviso no llegó al canal de datos del SMN: se cargó a mano con el texto de su sitio.</p>")
         : '<p class="alerta-dato alerta-xml">Emitido el ' + fechaHora(e.x.enviado) + ". " + enlaceXML(e, "Aviso original del SMN") +
           " (archivo XML; algunos navegadores lo muestran sin formato).</p>") +
       "</div>";
@@ -212,6 +215,13 @@
             '<span class="alerta-cuando">' + (e.empezo ? "hasta el " + fechaCorta(e.x.fin) : "desde el " + fechaCorta(e.x.inicio)) + "</span></span>";
         }).join("");
       cuerpo = s.vigentes.map(function (e) { return ficha(e, compacto); }).join("");
+    } else if (a.canal_sin_mensajes) {
+      // El canal del SMN no entrega mensajes: no se puede afirmar que no haya alertas (pedido de Sebastián, 08/12/2026).
+      resumen = '<h2 class="alertas-titulo">Alertas del SMN: sin datos desde el ' + fechaHora(a.canal_sin_mensajes.desde) + "</h2>" +
+        '<span class="alerta-dato">Puede haber alertas vigentes. Consultá smn.gob.ar.</span>';
+      cuerpo = '<p class="alerta-dato">El canal de datos del Servicio Meteorológico Nacional no entrega ningún mensaje para el país desde el ' +
+        fechaHora(a.canal_sin_mensajes.desde) + ", aunque su página puede estar mostrando alertas. Por eso este sitio no puede " +
+        'confirmar que no haya alertas para el partido. <a href="' + PAGINA_SMN + '" target="_blank" rel="noopener">Ver las alertas en smn.gob.ar</a>.</p>';
     } else {
       const u = s.ultima;
       resumen = '<h2 class="alertas-titulo">Sin alertas vigentes del SMN para el partido</h2>' +
@@ -225,7 +235,7 @@
     return '<details class="alertas-caja"' + (compacto ? "" : " open") + "><summary>" + resumen +
       '<span class="alertas-abrir" aria-hidden="true"></span></summary>' + cuerpo +
       (conexion === false ? '<p class="alertas-nota alertas-offline">Sin conexión: es la última copia guardada; puede haber alertas nuevas.</p>' : "") +
-      '<p class="alertas-nota">El archivo se revisa cada hora. <a href="' + PAGINA_SMN + '" target="_blank" rel="noopener">Alertas en smn.gob.ar</a>. ' +
+      '<p class="alertas-nota">El archivo se revisa cada 10 minutos. <a href="' + PAGINA_SMN + '" target="_blank" rel="noopener">Alertas en smn.gob.ar</a>. ' +
       "Fuente: Servicio Meteorológico Nacional, licencia CC BY 4.0.</p></details>";
   }
 

@@ -5912,8 +5912,36 @@
       "referencias": null,
       "url": "https://www.smn.gob.ar/avisos_a_corto_plazo",
       "carga_manual": "Aviso publicado en el sitio del SMN que no llegó a su canal de datos CAP (vacío a las 16:38). Cargado a mano a pedido de Sebastián, el 06/12/2026, con el texto de una captura de la página de avisos a corto plazo del SMN. Se copia solo lo que muestra la página; la severidad no figura y no se deduce del color."
+    },
+    {
+      "id": "manual:smn-alerta-2026-12-08",
+      "tipo": "alerta",
+      "mensaje": "Emisión",
+      "enviado": "2026-12-08T16:17:00-03:00",
+      "evento": "Fenómeno sin especificar",
+      "titular": "Fenómeno sin especificar",
+      "descripcion": "El mapa de alertas del SMN marca en amarillo la franja costera del partido, donde está Necochea, para el martes 8 de diciembre. La alerta no especifica en sus campos el fenómeno, el horario ni el texto.",
+      "severidad": "Moderada",
+      "certeza": null,
+      "urgencia": null,
+      "inicio": "2026-12-08T00:00:00-03:00",
+      "fin": "2026-12-08T23:59:59-03:00",
+      "alcance": "parte del partido",
+      "localidades": [
+        "Necochea - Quequén"
+      ],
+      "referencias": null,
+      "url": "https://www.smn.gob.ar/alertas",
+      "carga_manual": "Alerta del mapa del SMN (smn.gob.ar/alertas) que no llegó a su canal de datos CAP. Cargada a mano a pedido de Sebastián, el 08/12/2026, con su captura del mapa (franja amarilla sobre la costa del partido, martes 8). El SMN no especificó fenómeno, horario ni texto. El nivel \"Moderada\" sale del color amarillo según la convención del sitio; el período es el día completo que marca el mapa; \"enviado\" es la hora en que Sebastián la informó (16:17), no la de emisión del SMN, que no se conoce.",
+      "cargado": "2026-12-08T18:15:00-03:00"
     }
   ],
-  "en_canal": [],
-  "en_canal_nota": "Identificadores de los mensajes de este archivo que el canal del SMN publicaba en su última lectura: las alertas vigentes, también las emitidas para más adelante. El SMN deja en el canal solo la última versión de cada alerta, así que una versión reemplazada sale de esta lista aunque su vigencia no haya terminado."
+  "en_canal": [
+    "manual:smn-alerta-2026-12-08"
+  ],
+  "en_canal_nota": "Identificadores de los mensajes de este archivo que el canal del SMN publicaba en su última lectura: las alertas vigentes, también las emitidas para más adelante. El SMN deja en el canal solo la última versión de cada alerta, así que una versión reemplazada sale de esta lista aunque su vigencia no haya terminado.",
+  "canal_sin_mensajes": {
+    "desde": "2026-12-08T16:17:54-03:00",
+    "nota": "El canal del SMN no entregó ningún mensaje para el país en las lecturas desde esta hora. No quiere decir que no haya alertas: el SMN puede estar mostrándolas en su página sin publicarlas en el canal."
+  }
 }

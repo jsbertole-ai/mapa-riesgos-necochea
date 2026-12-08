@@ -1012,7 +1012,7 @@
       el.innerHTML = '<button class="cerrar" type="button" aria-label="Cerrar el aviso">×</button>' +
         v.map(function (e) {
           return "<p>" + A.chip(A.severidadMayor(e)) + "<strong>" + A.iconoEvento(e) + A.esc(A.nombre(e)) + "</strong>. " + A.periodo(e) +
-            '. <a href="./">Texto del aviso en el inicio</a> o <a href="' + A.esc(e.x.url) + '" target="_blank" rel="noopener">' + (e.x.carga_manual ? "Avisos a corto plazo del SMN" : "XML original del SMN") + '</a></p>';
+            '. <a href="./">Texto del aviso en el inicio</a> o <a href="' + A.esc(e.x.url) + '" target="_blank" rel="noopener">' + (e.x.carga_manual ? (e.x.cargado ? "Alertas en smn.gob.ar" : "Avisos a corto plazo del SMN") : "XML original del SMN") + '</a></p>';
         }).join("") +
         '<p class="nota">' + (v.length === 1 ? "Alerta vigente" : "Alertas vigentes") +
         " para el partido. Fuente: Servicio Meteorológico Nacional, licencia CC BY 4.0.</p>";
