@@ -197,7 +197,20 @@ def main():
     cambio_canal = archivo.get("en_canal") != sorted(en_canal)
     archivo["en_canal"] = sorted(en_canal)
     archivo["en_canal_nota"] = NOTA_EN_CANAL
-    if nuevas or cambio_canal or not ARCHIVO.exists():
+    # Canal sin mensajes legibles (pedido de Sebastián, 08/12/2026): si el canal no entrega ningún mensaje para el
+    # país, el sitio no puede decir "sin alertas", porque el SMN muestra alertas en su página que no llegan al canal.
+    # Se anota desde cuándo pasa (solo al cambiar de estado, para no generar un commit por corrida).
+    estado_previo = archivo.get("canal_sin_mensajes")
+    if enlaces:
+        archivo.pop("canal_sin_mensajes", None)
+    elif not estado_previo:
+        archivo["canal_sin_mensajes"] = {
+            "desde": dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))).replace(microsecond=0).isoformat(),
+            "nota": "El canal del SMN no entregó ningún mensaje para el país en las lecturas desde esta hora. No quiere "
+                    "decir que no haya alertas: el SMN puede estar mostrándolas en su página sin publicarlas en el canal.",
+        }
+    cambio_estado = archivo.get("canal_sin_mensajes") != estado_previo
+    if nuevas or cambio_canal or cambio_estado or not ARCHIVO.exists():
         escribir_json(ARCHIVO, archivo)
     print(f"Canal del SMN: {len(enlaces)} alertas y avisos publicados; {nuevas} nuevas para el partido; "
           f"{len(en_canal)} del partido siguen en el canal; {len(archivo['alertas'])} en el archivo desde {archivo['desde']}."
