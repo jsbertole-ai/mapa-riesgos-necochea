@@ -94,6 +94,13 @@ def enlaces_del_canal(contenido):
         raise ValueError("la respuesta no es el canal del SMN ni en XML ni en HTML")
     enlaces = sorted(set(ENLACE_HTML.findall(texto_html)))
     if not enlaces and 'class="item"' in texto_html:
+        # Diagnóstico temporal (pedido de Sebastián, 08/12/2026): desde el 05/12 la página trae avisos sin enlaces que
+        # coincidan con ENLACE_HTML. Se copia al registro de la corrida qué enlaces trae y el comienzo del primer aviso,
+        # para ver el formato nuevo. No se publica nada. Se quita cuando ENLACE_HTML lea el formato nuevo.
+        hrefs = sorted(set(re.findall(r'href="([^"]*)"', texto_html)))
+        aviso(f"Diagnóstico: {len(hrefs)} enlaces distintos en la página del canal: {hrefs[:40]}")
+        i = texto_html.find('class="item"')
+        aviso("Diagnóstico: comienzo del primer aviso: " + re.sub(r"\s+", " ", texto_html[max(0, i - 200):i + 2500]))
         raise ValueError("la página del canal tiene avisos pero ningún enlace a un mensaje CAP")
     return enlaces
 
