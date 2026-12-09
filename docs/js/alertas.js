@@ -38,12 +38,13 @@
     });
   }
 
-  // Mismo criterio que la metodología: los mensajes de un mismo evento y vigencia (uno por zona, más sus
-  // actualizaciones) forman un episodio; de cada uno se toma el mensaje más reciente.
+  // Los mensajes de un mismo evento, vigencia y nivel (uno por zona, más sus actualizaciones) forman un episodio; de
+  // cada uno se toma el mensaje más reciente. El nivel va en la clave: una alerta amarilla y una naranja del mismo
+  // evento y horario son dos alertas, para zonas distintas (09/12/2026: amarilla en el partido y naranja en su noreste).
   function episodios(a) {
     const grupos = {};
     (a.alertas || []).forEach(function (x) {
-      const k = [x.tipo, x.evento, x.inicio, x.fin].join("|");
+      const k = [x.tipo, x.evento, x.inicio, x.fin, x.severidad || ""].join("|");
       const e = grupos[k] || (grupos[k] = { x: x, primero: x.enviado || "", localidades: {}, todo: false, severidades: {} });
       if ((x.enviado || "") > (e.x.enviado || "")) e.x = x;
       if ((x.enviado || "") < e.primero) e.primero = x.enviado || "";
@@ -154,6 +155,7 @@
     if (/calor/i.test(texto)) return "thermometer-sun";
     if (/tormenta/i.test(texto)) return /actividad el[ée]ctrica/i.test(e.x.descripcion || "") ? "cloud-lightning" : "cloud-rain-wind";
     if (/viento/i.test(texto)) return "wind";
+    if (/lluvia/i.test(texto)) return "cloud-rain";
     return null;
   }
   function iconoEvento(e) {
@@ -170,6 +172,9 @@
   }
 
   function alcanzadas(e) {
+    // Una alerta cargada a mano puede traer la zona tal como la describe quien la informó ("zona"); si no trae
+    // localidades, no se afirma que la zona no contenga ninguna: no se sabe.
+    if (e.x.zona) return "Zona: " + esc(e.x.zona) + (e.localidades.length ? ". Localidades dentro: " + esc(lista(e.localidades)) : "");
     if (e.todo) return "Todo el partido" + (e.localidades.length ? " (" + esc(lista(e.localidades)) + ")" : "");
     return e.localidades.length
       ? "Localidades dentro de la zona: " + esc(lista(e.localidades))
