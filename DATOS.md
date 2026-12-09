@@ -988,3 +988,18 @@ Decisión de Sebastián (16/10/2026): el sitio abre con una portada animada, "Ob
   - `proyecto-0055` Escuela de Educación Agropecuaria Nº 1, Ramón Santamarina, p. 30: "Escuela Agropecuaria" de OSM (n13113190772, avenida Santamarina), que coincide con la figura 10; confirmado por Sebastián (29/11/2026). La capa de escuelas la ubica junto a la EP Nº 18.
   - `proyecto-0056` EP Nº 14 Hipólito Yrigoyen, Juan N. Fernández, p. 31: coordenadas comprobadas por Sebastián (29/11/2026) con imagen satelital y conocimiento del lugar, sobre la calle 26 entre 37 y 39. No está en OSM y la capa de escuelas la ubica del otro lado de la ruta 80. La lectura de la figura 11 que se había hecho (esquina de 37 y 24, frente a la plaza) quedaba corrida una cuadra y media. El Mapa Educativo Nacional (https://mapa.educacion.gob.ar/) no respondió desde el entorno el 29/11/2026.
   - Ya estaban cargadas la EP Nº 47 Almafuerte (pp. 26 y 27, como contexto del registro 897000805) y la EP Nº 11 Pedro Luis Boffi (pp. 29 y 30, envío 897003438).
+
+## 32. Pronóstico para Necochea (Open-Meteo) · **Verificada** · portada, desde el 09/12/2026
+
+Pedido de Sebastián (09/12/2026): mostrar en la portada el pronóstico actual con íconos de colores. Decisión de Sebastián, el mismo día: usar Open-Meteo, con la aclaración de que no es el pronóstico oficial del SMN.
+
+| Campo | Valor |
+|---|---|
+| Organismo | Open-Meteo (https://open-meteo.com), servicio que publica pronósticos de modelos numéricos de distintos centros meteorológicos |
+| URL | https://api.open-meteo.com/v1/forecast, con `latitude=-38.55446&longitude=-58.73924` (Necochea - Quequén según las localidades del IGN), datos actuales (temperatura, código de tiempo, viento y ráfagas) y diarios a cuatro días (código de tiempo, máxima, mínima, probabilidad y milímetros de lluvia), hora de la Argentina |
+| Licencia | CC BY 4.0 para los datos (https://open-meteo.com/en/licence, leída el 09/12/2026: "API data are offered under Attribution 4.0 International (CC BY 4.0)"). Términos (https://open-meteo.com/en/terms, leídos el 09/12/2026): la API gratuita es para uso no comercial, con menos de 10.000 consultas por día, 5.000 por hora y 600 por minuto. El sitio cita a Open-Meteo con enlace a la licencia |
+| Cómo se usa | Lo pide el navegador de cada visitante (`docs/js/pronostico.js`); el repositorio no guarda pronósticos. Sin conexión, se muestra la última respuesta guardada en el navegador si tiene menos de 12 horas; si no, el bloque no aparece. Los íconos son dibujos de Lucide (`docs/vendor/lucide`) con un color por parte (sol, nube, lluvia, rayo), elegidos según el código de tiempo de la OMM que entrega Open-Meteo |
+| Limitaciones | Es un pronóstico de modelo para un punto, no el pronóstico oficial del SMN, y puede diferir de él. El código diario es el fenómeno más intenso previsto para el día, no lo que va a pasar todo el día. Ante una alerta, vale el SMN: el pronóstico va debajo de las alertas |
+| Fuentes descartadas | Pronóstico oficial del SMN para Necochea: www.smn.gob.ar devuelve 403 al entorno y ws.smn.gob.ar, 503 (09/12/2026). Datos abiertos del SMN, pronóstico a 5 días (https://ssl.smn.gob.ar/dpd/descarga_opendata.php?file=pron5d/pronAAAAMMDD.txt): responde, pero no tiene a Necochea (lo más cercano, Tandil y Benito Juárez), no informa el estado del cielo y el propio archivo aclara que es "producto basado en un modelo de pronóstico numérico del tiempo, por lo tanto puede diferir del pronostico emitido por el SMN" |
+| Prueba | El 09/12/2026 la API respondió 429 al entorno ("Daily API request limit exceeded"), probablemente por la dirección compartida del entorno; el bloque se probó con una respuesta de muestra con el formato de la API. Cada visitante consulta desde su propia conexión |
+
