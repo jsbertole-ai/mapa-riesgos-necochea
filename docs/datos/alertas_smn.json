@@ -5942,7 +5942,7 @@
       "enviado": "2026-12-09T17:51:00-03:00",
       "evento": "Lluvias",
       "titular": "Lluvias",
-      "descripcion": "El mapa de alertas del SMN marca en amarillo el partido, donde está Necochea, por lluvias, para el miércoles 9 de diciembre; la zona noreste del partido está en naranja. La captura no muestra el horario ni el texto de la alerta.",
+      "descripcion": "El área será afectada por lluvias moderadas a fuertes y persistentes, con tormentas ocasionales. Se esperan valores de precipitación acumulada entre 30 y 60 mm, que pueden ser superados de forma puntual.",
       "severidad": "Moderada",
       "certeza": null,
       "urgencia": null,
@@ -5954,7 +5954,7 @@
       ],
       "referencias": null,
       "url": "https://www.smn.gob.ar/alertas",
-      "carga_manual": "Alerta del mapa del SMN (smn.gob.ar/alertas) que no llegó a su canal de datos CAP (vacío a las 18:13). Cargada a mano a pedido de Sebastián, el 09/12/2026, con su captura del mapa (fecha de emisión 09/12/2026 17:51, pestaña \"Miércoles 9\") y su indicación de que el fenómeno es lluvia. El nivel \"Moderada\" sale del color amarillo según la convención del sitio; el período va de la emisión al final del día que marca el mapa, porque el horario no se conoce.",
+      "carga_manual": "Alerta del mapa del SMN (smn.gob.ar/alertas) que no llegó a su canal de datos CAP (vacío a las 18:13). Cargada a mano a pedido de Sebastián, el 09/12/2026, con su captura del mapa (fecha de emisión 09/12/2026 17:51, pestaña \"Miércoles 9\") y su indicación de que el fenómeno es lluvia. El texto es el de la alerta por lluvia del SMN para cada nivel, copiado de otra captura de Sebastián (09/12/2026). El nivel \"Moderada\" sale del color amarillo según la convención del sitio; el período va de la emisión al final del día que marca el mapa, porque el horario no se conoce.",
       "cargado": "2026-12-09T18:20:00-03:00",
       "zona": "el partido, salvo su zona noreste (en naranja)"
     },
@@ -5965,7 +5965,7 @@
       "enviado": "2026-12-09T17:51:00-03:00",
       "evento": "Lluvias",
       "titular": "Lluvias",
-      "descripcion": "El mapa de alertas del SMN marca en naranja la zona noreste del partido, por lluvias, para el miércoles 9 de diciembre. La captura no muestra el horario ni el texto de la alerta, ni qué localidades quedan dentro.",
+      "descripcion": "El área será afectada por lluvias fuertes y persistentes, y tormentas ocasionales. Se estiman valores de precipitación acumulada entre 60 y 120 mm, pudiendo ser superados de forma puntual.",
       "severidad": "Severa",
       "certeza": null,
       "urgencia": null,
@@ -5975,7 +5975,7 @@
       "localidades": [],
       "referencias": null,
       "url": "https://www.smn.gob.ar/alertas",
-      "carga_manual": "Alerta del mapa del SMN (smn.gob.ar/alertas) que no llegó a su canal de datos CAP (vacío a las 18:13). Cargada a mano a pedido de Sebastián, el 09/12/2026, con su captura del mapa (fecha de emisión 09/12/2026 17:51, pestaña \"Miércoles 9\") y su indicación de que el fenómeno es lluvia. El nivel \"Severa\" sale del color naranja según la convención del sitio; la zona es la que indicó Sebastián (noreste del partido) y no se le asignan localidades; el período va de la emisión al final del día que marca el mapa, porque el horario no se conoce.",
+      "carga_manual": "Alerta del mapa del SMN (smn.gob.ar/alertas) que no llegó a su canal de datos CAP (vacío a las 18:13). Cargada a mano a pedido de Sebastián, el 09/12/2026, con su captura del mapa (fecha de emisión 09/12/2026 17:51, pestaña \"Miércoles 9\") y su indicación de que el fenómeno es lluvia. El texto es el de la alerta por lluvia del SMN para cada nivel, copiado de otra captura de Sebastián (09/12/2026). El nivel \"Severa\" sale del color naranja según la convención del sitio; la zona es la que indicó Sebastián (noreste del partido) y no se le asignan localidades; el período va de la emisión al final del día que marca el mapa, porque el horario no se conoce.",
       "cargado": "2026-12-09T18:20:00-03:00",
       "zona": "noreste del partido (localidades sin informar)"
     }
