@@ -5936,9 +5936,7 @@
       "cargado": "2026-12-08T18:15:00-03:00"
     }
   ],
-  "en_canal": [
-    "manual:smn-alerta-2026-12-08"
-  ],
+  "en_canal": [],
   "en_canal_nota": "Identificadores de los mensajes de este archivo que el canal del SMN publicaba en su última lectura: las alertas vigentes, también las emitidas para más adelante. El SMN deja en el canal solo la última versión de cada alerta, así que una versión reemplazada sale de esta lista aunque su vigencia no haya terminado.",
   "canal_sin_mensajes": {
     "desde": "2026-12-08T16:17:54-03:00",
