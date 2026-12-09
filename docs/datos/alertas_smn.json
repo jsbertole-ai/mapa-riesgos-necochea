@@ -5934,9 +5934,56 @@
       "url": "https://www.smn.gob.ar/alertas",
       "carga_manual": "Alerta del mapa del SMN (smn.gob.ar/alertas) que no llegó a su canal de datos CAP. Cargada a mano a pedido de Sebastián, el 08/12/2026, con su captura del mapa (franja amarilla sobre la costa del partido, martes 8). El SMN no especificó fenómeno, horario ni texto. El nivel \"Moderada\" sale del color amarillo según la convención del sitio; el período es el día completo que marca el mapa; \"enviado\" es la hora en que Sebastián la informó (16:17), no la de emisión del SMN, que no se conoce.",
       "cargado": "2026-12-08T18:15:00-03:00"
+    },
+    {
+      "id": "manual:smn-alerta-2026-12-09-amarilla",
+      "tipo": "alerta",
+      "mensaje": "Emisión",
+      "enviado": "2026-12-09T17:51:00-03:00",
+      "evento": "Lluvias",
+      "titular": "Lluvias",
+      "descripcion": "El mapa de alertas del SMN marca en amarillo el partido, donde está Necochea, por lluvias, para el miércoles 9 de diciembre; la zona noreste del partido está en naranja. La captura no muestra el horario ni el texto de la alerta.",
+      "severidad": "Moderada",
+      "certeza": null,
+      "urgencia": null,
+      "inicio": "2026-12-09T17:51:00-03:00",
+      "fin": "2026-12-09T23:59:59-03:00",
+      "alcance": "parte del partido",
+      "localidades": [
+        "Necochea - Quequén"
+      ],
+      "referencias": null,
+      "url": "https://www.smn.gob.ar/alertas",
+      "carga_manual": "Alerta del mapa del SMN (smn.gob.ar/alertas) que no llegó a su canal de datos CAP (vacío a las 18:13). Cargada a mano a pedido de Sebastián, el 09/12/2026, con su captura del mapa (fecha de emisión 09/12/2026 17:51, pestaña \"Miércoles 9\") y su indicación de que el fenómeno es lluvia. El nivel \"Moderada\" sale del color amarillo según la convención del sitio; el período va de la emisión al final del día que marca el mapa, porque el horario no se conoce.",
+      "cargado": "2026-12-09T18:20:00-03:00",
+      "zona": "el partido, salvo su zona noreste (en naranja)"
+    },
+    {
+      "id": "manual:smn-alerta-2026-12-09-naranja",
+      "tipo": "alerta",
+      "mensaje": "Emisión",
+      "enviado": "2026-12-09T17:51:00-03:00",
+      "evento": "Lluvias",
+      "titular": "Lluvias",
+      "descripcion": "El mapa de alertas del SMN marca en naranja la zona noreste del partido, por lluvias, para el miércoles 9 de diciembre. La captura no muestra el horario ni el texto de la alerta, ni qué localidades quedan dentro.",
+      "severidad": "Severa",
+      "certeza": null,
+      "urgencia": null,
+      "inicio": "2026-12-09T17:51:00-03:00",
+      "fin": "2026-12-09T23:59:59-03:00",
+      "alcance": "parte del partido",
+      "localidades": [],
+      "referencias": null,
+      "url": "https://www.smn.gob.ar/alertas",
+      "carga_manual": "Alerta del mapa del SMN (smn.gob.ar/alertas) que no llegó a su canal de datos CAP (vacío a las 18:13). Cargada a mano a pedido de Sebastián, el 09/12/2026, con su captura del mapa (fecha de emisión 09/12/2026 17:51, pestaña \"Miércoles 9\") y su indicación de que el fenómeno es lluvia. El nivel \"Severa\" sale del color naranja según la convención del sitio; la zona es la que indicó Sebastián (noreste del partido) y no se le asignan localidades; el período va de la emisión al final del día que marca el mapa, porque el horario no se conoce.",
+      "cargado": "2026-12-09T18:20:00-03:00",
+      "zona": "noreste del partido (localidades sin informar)"
     }
   ],
-  "en_canal": [],
+  "en_canal": [
+    "manual:smn-alerta-2026-12-09-amarilla",
+    "manual:smn-alerta-2026-12-09-naranja"
+  ],
   "en_canal_nota": "Identificadores de los mensajes de este archivo que el canal del SMN publicaba en su última lectura: las alertas vigentes, también las emitidas para más adelante. El SMN deja en el canal solo la última versión de cada alerta, así que una versión reemplazada sale de esta lista aunque su vigencia no haya terminado.",
   "canal_sin_mensajes": {
     "desde": "2026-12-08T16:17:54-03:00",
