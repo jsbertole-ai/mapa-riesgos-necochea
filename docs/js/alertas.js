@@ -114,6 +114,17 @@
   // El mensaje CAP de una alerta no trae el color, solo la severidad; la correspondencia es la convención
   // adoptada (moderada, amarilla; severa, naranja; extrema, roja). Ver DATOS.md, sección del SMN.
   const COLOR = { Moderada: "Alerta amarilla", Severa: "Alerta naranja", Extrema: "Alerta roja" };
+  // Motosierra dibujada para el cartel de alertas sin publicar (no hay una en Lucide): motor con manija, espada y cadena.
+  const MOTOSIERRA = '<svg class="motosierra" viewBox="0 0 32 20" width="34" height="21" fill="none" stroke="currentColor" stroke-width="1.6" ' +
+    'stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Motosierra">' +
+    '<rect x="3" y="7" width="11" height="9" rx="2.2"/>' +
+    '<path d="M5.5 7V5.2a2 2 0 0 1 2-2h4.6"/>' +
+    '<path d="M3 11.5H1.2"/>' +
+    '<circle cx="8.5" cy="11.5" r="1.6"/>' +
+    '<path d="M14 9.5h13.5a2.5 2.5 0 0 1 0 5H14"/>' +
+    '<path d="M15 9.5l1-1.3 1 1.3 1-1.3 1 1.3 1-1.3 1 1.3 1-1.3 1 1.3 1-1.3 1 1.3 1-1.3 1 1.3" stroke-width="1.1"/>' +
+    "</svg>";
+
   function nivel(sev) {
     return COLOR[sev] || "Severidad " + String(sev || "s/d").toLowerCase();
   }
@@ -233,10 +244,12 @@
       cuerpo = s.vigentes.map(function (e) { return ficha(e, compacto); }).join("");
     } else if (a.canal_sin_mensajes) {
       // El canal del SMN no entrega mensajes: no se puede afirmar que no haya alertas (pedido de Sebastián, 08/12/2026).
-      resumen = '<h2 class="alertas-titulo">Alertas del SMN: sin datos desde el ' + fechaHora(a.canal_sin_mensajes.desde) + "</h2>" +
-        '<span class="alerta-dato">Puede haber alertas vigentes. Consultá smn.gob.ar.</span>';
-      cuerpo = '<p class="alerta-dato">El canal de datos del Servicio Meteorológico Nacional no entrega ningún mensaje para el país desde el ' +
-        fechaHora(a.canal_sin_mensajes.desde) + ", aunque su página puede estar mostrando alertas. Por eso este sitio no puede " +
+      // Cartel con una motosierra (pedido de Sebastián, 10/12/2026: "agrega un cartel diciendo que no se publican las alertas
+      // por fallos internos en la página del Servicio Meteorológico Nacional y ponele como un dibujito a una motosierra").
+      resumen = '<h2 class="alertas-titulo alertas-sin-publicar">' + MOTOSIERRA + "Alertas del SMN sin publicar</h2>" +
+        '<span class="alerta-dato">Por fallas internas del Servicio Meteorológico Nacional. Puede haber alertas vigentes: consultá smn.gob.ar.</span>';
+      cuerpo = '<p class="alerta-dato">Desde el ' + fechaHora(a.canal_sin_mensajes.desde) + " el canal de datos del Servicio Meteorológico Nacional " +
+        "no entrega ningún mensaje para el país, aunque su página muestra alertas. Por eso este sitio no las puede publicar ni puede " +
         'confirmar que no haya alertas para el partido. <a href="' + PAGINA_SMN + '" target="_blank" rel="noopener">Ver las alertas en smn.gob.ar</a>.</p>';
     } else {
       const u = s.ultima;

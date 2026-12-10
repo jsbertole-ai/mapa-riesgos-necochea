@@ -6017,9 +6017,31 @@
       "referencias": null,
       "url": "https://www.smn.gob.ar/avisos_a_corto_plazo",
       "carga_manual": "Aviso publicado en el sitio del SMN que no llegó a su canal de datos CAP. Cargado a mano a pedido de Sebastián, el 09/12/2026, con el texto de una captura de la página de avisos a corto plazo del SMN (emitido a las 20:45, válido tres horas). Se copia solo lo que muestra la página; la severidad no figura y no se deduce del color."
+    },
+    {
+      "id": "manual:smn-alerta-2026-12-10-amarilla",
+      "tipo": "alerta",
+      "mensaje": "Actualización",
+      "enviado": "2026-12-09T20:45:00-03:00",
+      "evento": "Lluvias",
+      "titular": "Lluvias",
+      "descripcion": "El área será afectada por lluvias moderadas a fuertes y persistentes, con tormentas ocasionales. Se esperan valores de precipitación acumulada entre 30 y 60 mm, que pueden ser superados de forma puntual.",
+      "severidad": "Moderada",
+      "certeza": null,
+      "urgencia": null,
+      "inicio": "2026-12-10T00:35:00-03:00",
+      "fin": "2026-12-10T03:40:00-03:00",
+      "alcance": "todo el partido",
+      "localidades": [],
+      "referencias": "manual:smn-alerta-2026-12-09-naranja-2045",
+      "url": "https://www.smn.gob.ar/alertas",
+      "carga_manual": "Alerta del mapa del SMN (smn.gob.ar/alertas) que no llegó a su canal de datos CAP. Cargada a mano a pedido de Sebastián, el 10/12/2026, con su captura del mapa (fecha de emisión 09/12/2026 20:45, pestaña \"Jueves 10\": todo el partido en amarillo) y su indicación de que la alerta pasó de naranja a amarilla. El texto es el de la alerta amarilla por lluvia que Sebastián copió del SMN el 09/12; el fenómeno (lluvia) se toma de la alerta del día anterior. El nivel \"Moderada\" sale del color amarillo según la convención del sitio; el período es de tres horas desde la carga (00:35 a 03:40), por decisión de Sebastián: el mapa marca el día entero, pero nadie puede seguir de noche si la alerta cambia, y así no queda publicada sin control.",
+      "cargado": "2026-12-10T00:35:00-03:00"
     }
   ],
-  "en_canal": [],
+  "en_canal": [
+    "manual:smn-alerta-2026-12-10-amarilla"
+  ],
   "en_canal_nota": "Identificadores de los mensajes de este archivo que el canal del SMN publicaba en su última lectura: las alertas vigentes, también las emitidas para más adelante. El SMN deja en el canal solo la última versión de cada alerta, así que una versión reemplazada sale de esta lista aunque su vigencia no haya terminado.",
   "canal_sin_mensajes": {
     "desde": "2026-12-08T16:17:54-03:00",

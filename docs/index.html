@@ -141,6 +141,8 @@ body {
   line-height: 1.45;
 }
 .alertas[hidden] { display: none; }
+.alertas-sin-publicar { display: inline-flex; align-items: center; gap: 8px; }
+.alertas-sin-publicar .motosierra { flex: none; color: var(--evento); }
 .alertas.con-vigente { border-color: color-mix(in srgb, var(--foco) 55%, transparent); }
 .alertas.con-vigente-alta { border-color: color-mix(in srgb, var(--evento) 70%, transparent); }
 .alertas-titulo {
