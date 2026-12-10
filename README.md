@@ -14,7 +14,7 @@ Una vez publicado, el sitio queda en https://jsbertole-ai.github.io/mapa-riesgos
 | `docs/datos/` | Las capas ya procesadas (GeoJSON) y `capas.json`, el registro que lee el sitio con fuente, fecha, licencia y estado de cada capa. |
 | `docs/vendor/leaflet/` | Leaflet 1.9.4 (licencia BSD de 2 cláusulas), copiado desde npm. |
 | `docs/vendor/lucide/` | Íconos de las marcas y los botones del mapa, de Lucide (`lucide-static` 1.59.0, licencia ISC; algunos íconos, MIT), armados con `scripts/armar_iconos.py`. |
-| `docs/vendor/josefin-sans/` | Tipografía del título, Josefin Sans SemiBold (The Josefin Sans Project Authors, licencia SIL OFL 1.1), copiada del paquete npm `@fontsource/josefin-sans`. |
+| `docs/vendor/josefin-sans/` | Tipografía del título, Josefin Sans SemiBold y Bold (The Josefin Sans Project Authors, licencia SIL OFL 1.1), copiada del paquete npm `@fontsource/josefin-sans` (la Bold, de la versión 5.3.0). |
 | `scripts/` | Scripts en Python para descargar, recortar y verificar los datos. Solo usan la biblioteca estándar. |
 | `datos/inventario/` | Formulario del inventario local: `formulario.json` (listas de tipos de evento, efectos, localidades y servicios) y `formulario_inventario.xlsx`, generado a partir de él para subir a KoboToolbox. |
 | `datos/fuentes.json` | Datos fijos de cada capa: organismo, URL, licencia, qué representa y qué no. |
