@@ -209,6 +209,7 @@ a { color: var(--acento); }
 .aviso-alerta p + p { margin-top: 2px; }
 .aviso-alerta .sev { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
 .aviso-alerta .sev-moderada { color: #8a5a00; }
+.aviso-alerta .sev-aviso { color: var(--texto); }
 .aviso-alerta .sev-severa { color: var(--colaborar-hover); }
 .aviso-alerta .sev-extrema { color: #b91c1c; }
 .aviso-alerta .sev svg path[stroke="#000"] { stroke: #fff; }

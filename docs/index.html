@@ -84,6 +84,40 @@ body {
 }
 .lectura strong { color: var(--tinta); font-weight: 500; }
 .cabeza { position: relative; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.arriba { display: grid; gap: 10px; min-width: 0; }
+/* Pronóstico de Open-Meteo (pedido de Sebastián, 09/12/2026): debajo de las alertas, que valen más. */
+.pronostico {
+  justify-self: start;
+  width: 100%;
+  max-width: min(34rem, calc(40vw - 24px));
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--tinta) 12%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--negro) 82%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.pronostico[hidden] { display: none; }
+.pron-titulo { margin: 0 0 8px; font-family: var(--titulo); font-weight: 600; font-size: 0.82rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.pron-cuerpo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.pron-ahora { display: flex; align-items: center; gap: 10px; }
+.pron-ahora > div { display: grid; }
+.pron-grados { font-size: 1.9rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.pron-estado { color: var(--tinta); }
+.pron-viento { display: inline-flex; align-items: center; gap: 4px; color: var(--tenue); font-size: 12px; }
+.pron-dias { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; flex: 1 1 100%; min-width: 0; }
+.pron-dia { flex: 1; min-width: 64px; display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border-radius: 8px;
+  background: color-mix(in srgb, var(--tinta) 6%, transparent); font-variant-numeric: tabular-nums; }
+.pron-nombre { font-size: 12px; color: var(--tenue); }
+.pron-temp b { color: var(--tinta); font-weight: 600; }
+.pron-temp { color: var(--tenue); }
+.pron-lluvia { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; color: #8fd0ff; white-space: nowrap; }
+.pron-icono { flex: none; }
+.pron-nota { margin: 8px 0 0; font-size: 11px; color: var(--tenue); }
+.pronostico a { color: var(--rio); text-underline-offset: 2px; }
 /* Alertas del SMN (pedido de Sebastián, 01/11/2026): arriba de todo, visibles sin desplazarse en el celular. */
 .alertas {
   justify-self: start;
@@ -151,6 +185,7 @@ body {
   font-family: var(--dato); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
 }
 .sev-menor, .sev-sd { color: var(--tenue); }
+.sev-aviso { color: var(--tinta); }
 .sev-moderada { color: var(--foco); }
 .sev-severa { color: var(--evento); }
 .sev-extrema { color: #ff5a4f; }
@@ -343,7 +378,7 @@ h1, .bajada, .herramienta { transition: opacity 0.9s ease, transform 0.9s ease; 
 
 @media (max-width: 759px) {
   .lectura { font-size: 11px; }
-  .alertas { max-width: none; }
+  .alertas, .pronostico { max-width: none; }
   /* En el celular el título va más chico, con margen de sobra (pedido de Sebastián, 16/10/2026). */
   h1 { font-size: calc((100vw - 40px) / 11); }
   .escena { grid-template-rows: auto minmax(52vh, 1fr) auto; }
@@ -372,7 +407,10 @@ h1, .bajada, .herramienta { transition: opacity 0.9s ease, transform 0.9s ease; 
       <span><i class="punto foco"></i><strong id="n-focos">0</strong> focos de calor</span>
     </span>
   </div>
+  <div class="arriba" id="arriba">
   <section class="alertas" id="alertas" aria-live="polite" aria-label="Alertas del Servicio Meteorológico Nacional" hidden></section>
+  <section class="pronostico" id="pronostico" aria-label="Pronóstico para Necochea" hidden></section>
+  </div>
   </div>
 
   <div></div>
@@ -430,10 +468,13 @@ h1, .bajada, .herramienta { transition: opacity 0.9s ease, transform 0.9s ease; 
 
 <script src="vendor/lucide/iconos.js"></script>
 <script src="js/alertas.js"></script>
+<script src="js/pronostico.js"></script>
 <script>
 // Alertas del SMN: se piden primero porque el bloque corre el resto hacia abajo y la arena tiene que
 // apuntar al título ya ubicado. Si tardan más de 1,5 segundos, la portada arranca igual.
 const elAlertas = document.getElementById("alertas");
+// Alertas y pronóstico van juntos arriba: el partido se corre lo que mide el conjunto.
+const elArriba = document.getElementById("arriba");
 let alCambiarAlertas = null;
 function marcarAlertas() {
   elAlertas.classList.toggle("con-vigente", !!elAlertas.querySelector(".alerta-cabeza"));
@@ -442,6 +483,8 @@ function marcarAlertas() {
 const alertasListas = window.AlertasSMN
   ? AlertasSMN.montar(elAlertas, function () { marcarAlertas(); if (alCambiarAlertas) alCambiarAlertas(); }).then(marcarAlertas)
   : Promise.resolve();
+// El pronóstico (Open-Meteo) no demora el arranque: cuando llega, el dibujo se reacomoda como con las alertas.
+if (window.PronosticoNecochea) PronosticoNecochea.montar(document.getElementById("pronostico"), function () { if (alCambiarAlertas) alCambiarAlertas(); });
 let alertasDibujadas = false;
 alertasListas.then(() => { alertasDibujadas = true; });
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
@@ -610,8 +653,8 @@ void main() {
     }
     const vertical = ancho < 760;
     // En el celular el bloque de alertas ocupa la parte de arriba: el partido baja lo mismo que mide el bloque.
-    altoAlertasUsado = elAlertas.offsetHeight;
-    const extra = vertical && !elAlertas.hidden ? altoAlertasUsado + 12 : 0;
+    altoAlertasUsado = elArriba.offsetHeight;
+    const extra = vertical && altoAlertasUsado ? altoAlertasUsado + 12 : 0;
     const zona = vertical
       ? { x: ancho * 0.06, y: 92 + extra, w: ancho * 0.88, h: Math.min((alto - extra) * 0.46, ancho * 1.1) }
       : { x: ancho * 0.42, y: 56, w: ancho * 0.54, h: alto - 190 };
@@ -909,11 +952,11 @@ void main() {
   // Antes de que arranque la animación alcanza con volver a medir; después, el dibujo pasa a su estado final.
   let arranco = false;
   const siCambian = () => {
-    if (elAlertas.offsetHeight === altoAlertasUsado) return;
+    if (elArriba.offsetHeight === altoAlertasUsado) return;
     if (!arranco && !quieto) { medir(); orilla = null; } else rehacer();
   };
   alCambiarAlertas = siCambian;
-  if ("ResizeObserver" in window) new ResizeObserver(siCambian).observe(elAlertas);
+  if ("ResizeObserver" in window) new ResizeObserver(siCambian).observe(elArriba);
   if (!alertasDibujadas) alertasListas.then(siCambian);
   if (quieto) { terminarYa(); return; }
   escena.classList.add("con-arena");

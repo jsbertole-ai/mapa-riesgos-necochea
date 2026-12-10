@@ -28,6 +28,7 @@ fire-extinguisher shield siren heart-pulse cctv trees life-buoy radio house hand
 stone cloud-lightning tornado wind tree-pine skull triangle-alert brick-wall circle-alert
 cloud-rain cloud-rain-wind cloud-hail snowflake thermometer-snowflake thermometer-sun sun bomb car-front bug cloud-fog
 construction wheat utility-pole
+sun moon cloud-sun cloud-moon cloud cloud-drizzle cloud-sun-rain cloud-moon-rain droplet
 """.split()))
 
 
