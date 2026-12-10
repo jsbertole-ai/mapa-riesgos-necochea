@@ -20,6 +20,13 @@
   font-display: swap;
   src: url("vendor/josefin-sans/josefin-sans-latin-600-normal.woff2") format("woff2");
 }
+@font-face {
+  font-family: "Josefin Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("vendor/josefin-sans/josefin-sans-latin-700-normal.woff2") format("woff2");
+}
 :root {
   --negro: #020306;        /* fondo: negro profundo */
   --tinta: #eef3f6;        /* texto principal */
@@ -216,7 +223,7 @@ body {
 h1 {
   margin: 0;
   font-family: var(--titulo);
-  font-weight: 600;
+  font-weight: 700;        /* negrita (pedido de Sebastián, 10/12/2026) */
   text-transform: uppercase;
   letter-spacing: 0.06em;
   line-height: 0.95;
@@ -484,7 +491,11 @@ const alertasListas = window.AlertasSMN
   ? AlertasSMN.montar(elAlertas, function () { marcarAlertas(); if (alCambiarAlertas) alCambiarAlertas(); }).then(marcarAlertas)
   : Promise.resolve();
 // El pronóstico (Open-Meteo) no demora el arranque: cuando llega, el dibujo se reacomoda como con las alertas.
-if (window.PronosticoNecochea) PronosticoNecochea.montar(document.getElementById("pronostico"), function () { if (alCambiarAlertas) alCambiarAlertas(); });
+// La animación espera también al pronóstico (con el mismo tope de 1,5 segundos): si llegara después de que arranca,
+// el bloque cambiaría de alto y el dibujo pasaría directo a su estado final, sin la arena.
+const pronosticoListo = window.PronosticoNecochea
+  ? PronosticoNecochea.montar(document.getElementById("pronostico"), function () { if (alCambiarAlertas) alCambiarAlertas(); })
+  : Promise.resolve();
 let alertasDibujadas = false;
 alertasListas.then(() => { alertasDibujadas = true; });
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
@@ -492,7 +503,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
 // Los datos salen de datos/portada.json, que arma scripts/armar_portada.py con capas ya verificadas.
 Promise.all([
   fetch("datos/portada.json").then((r) => r.json()),
-  Promise.race([alertasListas, new Promise((r) => setTimeout(r, 1500))]),
+  Promise.race([Promise.all([alertasListas, pronosticoListo]), new Promise((r) => setTimeout(r, 1500))]),
 ]).then(function ([DATOS]) {
   const escena = document.getElementById("escena");
   const cMar = document.getElementById("mar"), cMapa = document.getElementById("lienzo"), cArena = document.getElementById("arena");
@@ -655,8 +666,11 @@ void main() {
     // En el celular el bloque de alertas ocupa la parte de arriba: el partido baja lo mismo que mide el bloque.
     altoAlertasUsado = elArriba.offsetHeight;
     const extra = vertical && altoAlertasUsado ? altoAlertasUsado + 12 : 0;
+    // En el celular el partido termina por encima del título: la costa queda arriba y el nombre, sobre el mar
+    // (pedido de Sebastián, 10/12/2026: el título se superponía con el partido).
+    const yTitulo = vertical ? document.getElementById("titulo").getBoundingClientRect().top - escena.getBoundingClientRect().top : 0;
     const zona = vertical
-      ? { x: ancho * 0.06, y: 92 + extra, w: ancho * 0.88, h: Math.min((alto - extra) * 0.46, ancho * 1.1) }
+      ? { x: ancho * 0.06, y: 92 + extra, w: ancho * 0.88, h: Math.max(160, Math.min((alto - extra) * 0.46, ancho * 1.1, yTitulo - 70 - (92 + extra))) }
       : { x: ancho * 0.42, y: 56, w: ancho * 0.54, h: alto - 190 };
     escala = Math.min(zona.w / (maxX - minX), zona.h / (maxY - minY));
     ox = zona.x + (zona.w - (maxX - minX) * escala) / 2;
@@ -847,7 +861,7 @@ void main() {
     const off = document.createElement("canvas");
     off.width = Math.ceil(ancho); off.height = Math.ceil(alto);
     const o = off.getContext("2d", { willReadFrequently: true });
-    o.font = `600 ${tam}px ${tk("--titulo")}`;
+    o.font = `${getComputedStyle(h1).fontWeight} ${tam}px ${tk("--titulo")}`;
     o.textBaseline = "alphabetic";
     const asc = o.measureText("O").fontBoundingBoxAscent || tam * 0.8;
     const base = escena.getBoundingClientRect();
@@ -869,25 +883,46 @@ void main() {
     };
     recorrer(h1, "#000001");
     const datos = o.getImageData(0, 0, off.width, off.height).data;
-    const paso = Math.max(2, Math.round(tam / 26));
+    // Arena más realista (pedido de Sebastián, 10/12/2026: "la arena que forman las palabras es muy cursi"): granos
+    // de tamaños y tonos distintos, sin grilla, que el viento levanta de la playa más cercana y arrastra a ras, con
+    // remolinos chicos y saltos cortos, en lugar de arcos amplios y puntos iguales. Algunos granos no se asientan:
+    // pasan de largo y se pierden.
+    const paso = Math.max(1.6, tam / 30);
     const objetivos = [];
     for (let y = 0; y < off.height; y += paso) for (let x = 0; x < off.width; x += paso) {
-      const i = (y * off.width + x) * 4;
-      if (datos[i + 3] > 128) objetivos.push([x, y, datos[i + 2] === 2]);
+      const i = (Math.round(y) * off.width + Math.round(x)) * 4;
+      if (datos[i + 3] > 128) objetivos.push([x + (azar() - 0.5) * paso, y + (azar() - 0.5) * paso, datos[i + 2] === 2]);
     }
     const costa = costaPantalla().slice(1, -1);
     const xMin = Math.min(...objetivos.map(o => o[0])), xMax = Math.max(...objetivos.map(o => o[0]));
-    granos = objetivos.map(([x, y, segunda]) => {
-      const s = costa[Math.floor(azar() * costa.length)];
-      const desde = [s[0] + (azar() - 0.5) * 40, s[1] + (azar() - 0.5) * 16];
-      const dx = x - desde[0], dy = y - desde[1], L = Math.hypot(dx, dy) || 1;
-      return { x, y, desde, n: [-dy / L, dx / L], curva: (azar() - 0.5) * 140,
-               retraso: T.arena + ((x - xMin) / (xMax - xMin || 1)) * 1100 + azar() * 500,
-               dur: 1500 + azar() * 900, color: segunda ? C.costa : C.tinta, alfa: 0.55 + azar() * 0.45 };
-    });
+    // Tonos de arena: más clara (casi blanca) para "Observatorio", la de la playa para "Necochea".
+    const CLARA = ["#fbf6ea", "#f4ecda", "#ece0c4", "#e2d3b2", "#d6c39d"];
+    const PLAYA = ["#ead9b4", "#dcc9a3", "#cfb88c", "#c2a777", "#b39565", "#9c8056", "#f0e2c2"];
+    const playaCerca = (x) => {
+      // El viento sopla del oeste: cada grano sale de la playa un poco a la izquierda de donde se asienta.
+      const fuente = x - 40 - azar() * 160;
+      let mejor = costa[0], d = Infinity;
+      for (const p of costa) { const dd = Math.abs(p[0] - fuente); if (dd < d) { d = dd; mejor = p; } }
+      return [mejor[0] + (azar() - 0.5) * 30, mejor[1] + (azar() - 0.3) * 10];
+    };
+    const grano = (x, y, segunda, suelto) => {
+      const desde = playaCerca(x);
+      const tonos = segunda ? PLAYA : CLARA;
+      return { x, y, desde, suelto,
+               remolino: 4 + azar() * 12, fase: azar() * 6.28, vueltas: 1 + azar() * 2.5, salto: 2 + azar() * 7,
+               retraso: T.arena + ((x - xMin) / (xMax - xMin || 1)) * 1300 + azar() * 900,
+               dur: suelto ? 1400 + azar() * 1200 : 1300 + azar() * 1100,
+               color: tonos[Math.floor(azar() * tonos.length)], tam: 0.7 + azar() * azar() * 1.6, alfa: 0.6 + azar() * 0.4 };
+    };
+    granos = objetivos.map(([x, y, segunda]) => grano(x, y, segunda, false));
+    // Granos sueltos: siguen de largo con el viento y se apagan (un 6 % del total).
+    const sueltos = Math.round(objetivos.length * 0.06);
+    for (let k = 0; k < sueltos; k++) {
+      const [x, y, segunda] = objetivos[Math.floor(azar() * objetivos.length)];
+      granos.push(grano(x + 60 + azar() * 220, y + (azar() - 0.5) * 80, segunda, true));
+    }
     arenaLista = true;
   }
-  const curvaMov = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   let finArena = Infinity;
   function dibujarArena(ms) {
     xArena.clearRect(0, 0, ancho, alto);
@@ -897,14 +932,16 @@ void main() {
     let todos = true;
     for (const g of granos) {
       const t = Math.max(0, Math.min(1, (ms - g.retraso) / g.dur));
-      if (t < 1) todos = false;
+      if (t < 1 && !g.suelto) todos = false;
       if (t <= 0) continue;
-      const e = curvaMov(t), arco = Math.sin(Math.PI * e) * g.curva;
-      const x = g.desde[0] + (g.x - g.desde[0]) * e + g.n[0] * arco;
-      const y = g.desde[1] + (g.y - g.desde[1]) * e + g.n[1] * arco;
-      xArena.globalAlpha = g.alfa * Math.min(1, t * 3) * fundido;
+      if (g.suelto && t >= 1) continue;
+      // Avance que frena al asentarse; remolino y saltos que se apagan a medida que llega.
+      const e = 1 - Math.pow(1 - t, 3), queda = 1 - e;
+      const x = g.desde[0] + (g.x - g.desde[0]) * e + Math.sin(g.fase + t * 6.28 * g.vueltas) * g.remolino * queda;
+      const y = g.desde[1] + (g.y - g.desde[1]) * e - Math.abs(Math.sin(t * 3.14 * g.vueltas)) * g.salto * queda;
+      xArena.globalAlpha = g.alfa * Math.min(1, t * 4) * fundido * (g.suelto ? 1 - t : 1);
       xArena.fillStyle = g.color;
-      xArena.fillRect(x, y, 1.4, 1.4);
+      xArena.fillRect(x, y, g.tam, g.tam);
     }
     if (todos && finArena === Infinity) {
       finArena = ms;
@@ -960,7 +997,7 @@ void main() {
   if (!alertasDibujadas) alertasListas.then(siCambian);
   if (quieto) { terminarYa(); return; }
   escena.classList.add("con-arena");
-  const fuente = document.fonts && document.fonts.load ? document.fonts.load(`600 40px ${tk("--titulo")}`) : Promise.resolve();
+  const fuente = document.fonts && document.fonts.load ? document.fonts.load(`700 40px ${tk("--titulo")}`) : Promise.resolve();
   Promise.race([fuente, new Promise(r => setTimeout(r, 1500))]).then(() => {
     arranco = true;
     try { ajustarTitulo(); medir(); orilla = null; prepararArena(); } catch (e) { escena.classList.add("titulo-listo", "texto-listo"); }
