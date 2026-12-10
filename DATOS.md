@@ -1007,3 +1007,16 @@ Pedido de Sebastián (09/12/2026): mostrar en la portada el pronóstico actual c
 | Fuentes descartadas | Pronóstico oficial del SMN para Necochea: www.smn.gob.ar devuelve 403 al entorno y ws.smn.gob.ar, 503 (09/12/2026). Datos abiertos del SMN, pronóstico a 5 días (https://ssl.smn.gob.ar/dpd/descarga_opendata.php?file=pron5d/pronAAAAMMDD.txt): responde, pero no tiene a Necochea (lo más cercano, Tandil y Benito Juárez), no informa el estado del cielo y el propio archivo aclara que es "producto basado en un modelo de pronóstico numérico del tiempo, por lo tanto puede diferir del pronostico emitido por el SMN" |
 | Prueba | El 09/12/2026 la API respondió 429 al entorno ("Daily API request limit exceeded"), probablemente por la dirección compartida del entorno; el bloque se probó con una respuesta de muestra con el formato de la API. Cada visitante consulta desde su propia conexión |
 
+## 33. Lluvia en tiempo real: botón a Alarma de Lluvia (Rain Alarm) · **Enlace externo, no es capa** · portada, desde el 10/12/2026
+
+Pedido de Sebastián (10/12/2026), después de revisar los enlaces que pasó: un botón en la portada, junto al de Satellites on Fire, que abre el mapa de radar de Alarma de Lluvia (https://www.rain-alarm.com/es/), con un aviso antes de salir del sitio.
+
+| Campo | Valor |
+|---|---|
+| Qué es | Mapa de lluvia observada por radar y satélite, casi en tiempo real, con avisos de lluvia cercana (https://app.rain-alarm.com/es/, leída el 10/12/2026). Servicio de "Michael Diener - Software" (términos, https://www.rain-alarm.com/terms.html, actualizados el 10/11/2026) |
+| Datos de la Argentina | Su página de fuentes (https://app.rain-alarm.com/es/data-sources/precipitation/, leída el 10/12/2026) acredita "CC BY 2.5 Servicio Meteorológico Nacional Argentina, datos editados" y lista 23 radares del SMN. Ese día a las 17:06 y 17:07 UTC tenían "datos actuales" Mar del Plata y Bahía Blanca, los que cubren Necochea; Anguil, Ituzaingó, Las Grutas y Paraná, no. Muestra que los radares del SMN siguen entregando datos aunque su canal de alertas CAP esté vacío |
+| Limitaciones | Sus términos dicen que la información puede ser inexacta, incompleta, demorada o no estar disponible, que no recibir un aviso no significa que las condiciones sean seguras y que no hay que usarlo como única fuente de avisos de emergencia. El mapa usa Google Maps. El sitio no copia ni redistribuye sus datos: solo enlaza |
+| Pendiente | Cómo obtiene Alarma de Lluvia los datos del radar del SMN: si fuera un servicio abierto del SMN, podría servir para una capa propia |
+
+Los otros enlaces que pasó Sebastián ese día, revisados: el detector de rayos de Homey usa la red comunitaria Blitzortung.org (según esa página, datos bajo CC BY-SA 4.0; la propia aplicación aclara que "no es un sistema de alerta de tormentas"; las condiciones de Blitzortung no se pudieron leer); la guía de Lightning Tracker es de una aplicación para Estados Unidos y menciona el detector de rayos de los satélites GOES (GLM) de la NOAA, una pista para una futura capa de rayos; la discusión https://github.com/weather-gov/api/discussions/714 no se pudo leer (el acceso a GitHub del entorno está limitado al repositorio del proyecto) y es de la API del servicio meteorológico de Estados Unidos.
+

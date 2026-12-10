@@ -285,6 +285,8 @@ h1 span { display: block; color: var(--costa); }
 }
 .externo small { display: block; font-weight: 400; font-size: 0.75rem; color: var(--tenue); }
 .externo .llama { color: var(--foco); }
+.externo .gotas { color: #4fb3ff; }
+.externo-lluvia:hover { border-color: #4fb3ff; background: color-mix(in srgb, #4fb3ff 14%, var(--negro)); }
 .externo svg { flex: none; }
 .externo:hover { border-color: var(--foco); background: color-mix(in srgb, var(--foco) 14%, var(--negro)); }
 .externo:focus-visible { outline: 3px solid var(--rio); outline-offset: 3px; }
@@ -433,10 +435,18 @@ h1, .bajada, .herramienta { transition: opacity 0.9s ease, transform 0.9s ease; 
         <span>Mapa para la gestión del riesgo<small>Entrar al mapa</small></span>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
-      <a class="externo" href="https://app.satellitesonfire.com/" target="_blank" rel="noopener"
+      <a class="externo" href="https://app.satellitesonfire.com/" target="_blank" rel="noopener" data-aviso="aviso-sof"
          aria-label="Incendios en tiempo real, en Satellites on Fire (sitio externo, se abre en otra pestaña)">
         <svg class="llama" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>
         <span>Incendios en tiempo real<small>Satellites on Fire · sitio externo</small></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </a>
+      <!-- Lluvia en tiempo real (pedido de Sebastián, 10/12/2026): el mapa de radar de Alarma de Lluvia, que usa los radares
+           del SMN. DATOS.md, sección 33. -->
+      <a class="externo externo-lluvia" href="https://www.rain-alarm.com/es/" target="_blank" rel="noopener" data-aviso="aviso-lluvia"
+         aria-label="Lluvia en tiempo real, en Alarma de Lluvia (sitio externo, se abre en otra pestaña)">
+        <svg class="gotas" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>
+        <span>Lluvia en tiempo real<small>Radar del SMN en Alarma de Lluvia · sitio externo</small></span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
       </a>
     </div>
@@ -471,6 +481,28 @@ h1, .bajada, .herramienta { transition: opacity 0.9s ease, transform 0.9s ease; 
     <button type="button" class="aviso-volver">Volver</button>
     <a class="aviso-continuar" href="https://app.satellitesonfire.com/" target="_blank" rel="noopener" autofocus
        aria-label="Continuar a Satellites on Fire (se abre en otra pestaña)">Continuar
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+  </div>
+</dialog>
+
+<!-- Aviso antes de abrir Alarma de Lluvia (10/12/2026). De dónde sale cada afirmación: DATOS.md, sección 33. -->
+<dialog class="aviso" id="aviso-lluvia" aria-labelledby="aviso-lluvia-titulo" aria-describedby="aviso-lluvia-texto">
+  <div class="aviso-cuerpo">
+    <h2 class="aviso-titulo" id="aviso-lluvia-titulo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>
+      Atención
+    </h2>
+    <div id="aviso-lluvia-texto">
+      <p>El mapa muestra la lluvia que ven los radares, casi en tiempo real. Para Necochea sirven los radares del SMN de Mar del Plata y Bahía Blanca.</p>
+      <p>Un radar muestra lo que llueve ahora: no es una alerta ni un pronóstico. Ante una alerta, vale lo que diga el SMN.</p>
+    </div>
+    <p class="aviso-legal">Alarma de Lluvia es un servicio de Michael Diener - Software. Los datos de radar de la Argentina son del Servicio Meteorológico Nacional (CC BY 2.5), procesados por el servicio, y el mapa usa Google Maps.
+      <a href="https://www.rain-alarm.com/terms.html" target="_blank" rel="noopener" aria-label="Términos de Alarma de Lluvia, en inglés (se abre en otra pestaña)">Términos (en inglés)</a></p>
+  </div>
+  <div class="aviso-acciones">
+    <button type="button" class="aviso-volver">Volver</button>
+    <a class="aviso-continuar" href="https://www.rain-alarm.com/es/" target="_blank" rel="noopener" autofocus
+       aria-label="Continuar a Alarma de Lluvia (se abre en otra pestaña)">Continuar
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
   </div>
 </dialog>
@@ -1013,13 +1045,13 @@ void main() {
 <script>
 // Aviso antes de abrir Satellites on Fire: el botón de la portada abre primero la ventana. Si el navegador no
 // tiene <dialog>, el enlace sigue funcionando como siempre.
-(function () {
-  const boton = document.querySelector("a.externo");
-  const aviso = document.getElementById("aviso-sof");
-  if (!boton || !aviso || typeof aviso.showModal !== "function") return;
+// Lo mismo para cada botón externo con "data-aviso" (Satellites on Fire y Alarma de Lluvia).
+document.querySelectorAll("a.externo[data-aviso]").forEach(function (boton) {
+  const aviso = document.getElementById(boton.dataset.aviso);
+  if (!aviso || typeof aviso.showModal !== "function") return;
   // Con el aviso, el botón ya no abre otra pestaña de entrada: se lo dice también a los lectores de pantalla.
   boton.setAttribute("aria-haspopup", "dialog");
-  boton.setAttribute("aria-label", "Incendios en tiempo real, en Satellites on Fire (sitio externo; antes se abre un aviso)");
+  boton.setAttribute("aria-label", boton.getAttribute("aria-label").replace("se abre en otra pestaña", "antes se abre un aviso"));
   boton.addEventListener("click", function (e) {
     e.preventDefault();
     aviso.showModal();
@@ -1030,7 +1062,7 @@ void main() {
   // Un toque en el fondo oscurecido, fuera de la ventana, también la cierra.
   aviso.addEventListener("click", (e) => { if (e.target === aviso) aviso.close(); });
   aviso.addEventListener("close", () => boton.focus({ preventScroll: true }));
-})();
+});
 </script>
 
 </body>
