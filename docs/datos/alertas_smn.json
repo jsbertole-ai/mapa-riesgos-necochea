@@ -6029,13 +6029,13 @@
       "severidad": "Moderada",
       "certeza": null,
       "urgencia": null,
-      "inicio": "2026-12-10T00:00:00-03:00",
-      "fin": "2026-12-10T23:59:59-03:00",
+      "inicio": "2026-12-10T00:35:00-03:00",
+      "fin": "2026-12-10T03:40:00-03:00",
       "alcance": "todo el partido",
       "localidades": [],
       "referencias": "manual:smn-alerta-2026-12-09-naranja-2045",
       "url": "https://www.smn.gob.ar/alertas",
-      "carga_manual": "Alerta del mapa del SMN (smn.gob.ar/alertas) que no llegó a su canal de datos CAP. Cargada a mano a pedido de Sebastián, el 10/12/2026, con su captura del mapa (fecha de emisión 09/12/2026 20:45, pestaña \"Jueves 10\": todo el partido en amarillo) y su indicación de que la alerta pasó de naranja a amarilla. El texto es el de la alerta amarilla por lluvia que Sebastián copió del SMN el 09/12; el fenómeno (lluvia) se toma de la alerta del día anterior. El nivel \"Moderada\" sale del color amarillo según la convención del sitio; el período es el día que marca el mapa, porque el horario no se conoce.",
+      "carga_manual": "Alerta del mapa del SMN (smn.gob.ar/alertas) que no llegó a su canal de datos CAP. Cargada a mano a pedido de Sebastián, el 10/12/2026, con su captura del mapa (fecha de emisión 09/12/2026 20:45, pestaña \"Jueves 10\": todo el partido en amarillo) y su indicación de que la alerta pasó de naranja a amarilla. El texto es el de la alerta amarilla por lluvia que Sebastián copió del SMN el 09/12; el fenómeno (lluvia) se toma de la alerta del día anterior. El nivel \"Moderada\" sale del color amarillo según la convención del sitio; el período es de tres horas desde la carga (00:35 a 03:40), por decisión de Sebastián: el mapa marca el día entero, pero nadie puede seguir de noche si la alerta cambia, y así no queda publicada sin control.",
       "cargado": "2026-12-10T00:35:00-03:00"
     }
   ],
