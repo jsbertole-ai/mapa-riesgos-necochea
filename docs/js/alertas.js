@@ -117,9 +117,20 @@
   function nivel(sev) {
     return COLOR[sev] || "Severidad " + String(sev || "s/d").toLowerCase();
   }
+  // Rótulo de un episodio: un aviso a corto plazo sin severidad (el SMN no la informa en su página) se nombra como tal
+  // en lugar de "Severidad s/d".
+  function rotulo(e) {
+    const sev = severidadMayor(e);
+    return e.x.tipo === "aviso a corto plazo" && !COLOR[sev] ? "aviso" : sev;
+  }
 
   // El nivel se distingue por el texto, por el ícono (triángulo hueco, lleno u octógono) y por el color.
   function chip(sev) {
+    if (sev === "aviso") {
+      return '<span class="sev sev-aviso"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">' +
+        '<path d="M12 3 22 20H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5M12 17v1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' +
+        "</svg>Aviso a corto plazo</span>";
+    }
     const clase = { Menor: "menor", Moderada: "moderada", Severa: "severa", Extrema: "extrema" }[sev] || "sd";
     const icono = clase === "extrema"
       ? '<path d="M8 1h8l7 7v8l-7 7H8l-7-7V8z" fill="currentColor"/><path d="M12 6v8M12 17v1.5" stroke="#000" stroke-width="2.4" stroke-linecap="round"/>'
@@ -216,7 +227,7 @@
       resumen = '<h2 class="alertas-titulo">' + (s.vigentes.length === 1 ? "Alerta vigente del SMN" : s.vigentes.length + " alertas vigentes del SMN") +
         " para el partido</h2>" +
         s.vigentes.map(function (e) {
-          return '<span class="alerta-cabeza">' + chip(severidadMayor(e)) + '<strong class="alerta-evento">' + iconoEvento(e) + esc(nombre(e)) + "</strong>" +
+          return '<span class="alerta-cabeza">' + chip(rotulo(e)) + '<strong class="alerta-evento">' + iconoEvento(e) + esc(nombre(e)) + "</strong>" +
             '<span class="alerta-cuando">' + (e.empezo ? "hasta el " + fechaCorta(e.x.fin) : "desde el " + fechaCorta(e.x.inicio)) + "</span></span>";
         }).join("");
       cuerpo = s.vigentes.map(function (e) { return ficha(e, compacto); }).join("");
@@ -274,5 +285,5 @@
 
   window.AlertasSMN = { cargar: cargar, episodios: episodios, estado: estado, bloque: bloque, montar: montar,
                         fechaHora: fechaHora, fechaCorta: fechaCorta, esc: esc, nombre: nombre, severidadMayor: severidadMayor, nivel: nivel, chip: chip, periodo: periodo,
-                        iconoEvento: iconoEvento };
+                        iconoEvento: iconoEvento , rotulo: rotulo };
 })();
