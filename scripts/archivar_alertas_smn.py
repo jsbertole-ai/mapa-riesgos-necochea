@@ -96,6 +96,18 @@ def hora_de_emision(sent):
     return corregida.isoformat(), sent
 
 
+def a_hora_argentina(valor):
+    """Una hora del canal leída como de Greenwich (aunque diga -03:00), pasada a la de la Argentina."""
+    t = dt.datetime.fromisoformat(valor)
+    return t.replace(tzinfo=dt.timezone.utc).astimezone(dt.timezone(dt.timedelta(hours=-3))).isoformat()
+
+
+# El aviso nombra al partido (pedido de Sebastián, 11/12/2026: "si dice Necochea debe estar"). Los avisos a corto plazo
+# listan los partidos en "areaDesc" ("BUENOS AIRES: ... - Necochea - ..."): si el partido figura, el aviso se archiva
+# aunque su polígono no toque el límite.
+NOMBRE_PARTIDO = re.compile(r"\bnecochea\b", re.IGNORECASE)
+
+
 def enlaces_del_canal(contenido):
     """Enlaces a los mensajes CAP del canal.
 
@@ -184,13 +196,16 @@ def main():
                         r = alcance(poligono(p.text), limite, caja, muestra, localidades)
                         if r:
                             zonas.append(dict(r, zona=texto(area, "areaDesc")))
+                if NOMBRE_PARTIDO.search(texto(area, "areaDesc") or ""):
+                    zonas.append({"alcance": "todo el partido", "localidades": [], "zona": texto(area, "areaDesc")})
             if not zonas:
                 continue
+            es_aviso = "/avisocortoplazo/" in url
             severidad = texto(info, "severity")
             enviado, enviado_canal = hora_de_emision(texto(alerta, "sent"))
             archivo["alertas"].append({
                 "id": identificador,
-                "tipo": "aviso a corto plazo" if "/avisocortoplazo/" in url else "alerta",
+                "tipo": "aviso a corto plazo" if es_aviso else "alerta",
                 "mensaje": MENSAJE.get(texto(alerta, "msgType"), texto(alerta, "msgType")),
                 "enviado": enviado,
                 **({"enviado_canal": enviado_canal} if enviado_canal else {}),
@@ -200,8 +215,10 @@ def main():
                 "severidad": SEVERIDAD.get(severidad, severidad),
                 "certeza": CERTEZA.get(texto(info, "certainty"), texto(info, "certainty")),
                 "urgencia": URGENCIA.get(texto(info, "urgency"), texto(info, "urgency")),
-                "inicio": texto(info, "onset") or texto(alerta, "sent"),
-                "fin": texto(info, "expires"),
+                # En un aviso a corto plazo el fin es la emisión más su validez: si la emisión venía adelantada, el fin
+                # también, y se corrige igual. En las alertas, inicio y fin siguen los cortes de siempre y no se tocan.
+                "inicio": texto(info, "onset") or enviado,
+                "fin": a_hora_argentina(texto(info, "expires")) if (enviado_canal and es_aviso and texto(info, "expires")) else texto(info, "expires"),
                 "alcance": "todo el partido" if any(z["alcance"] == "todo el partido" for z in zonas) else "parte del partido",
                 "localidades": sorted({n for z in zonas for n in z["localidades"]}),
                 "referencias": texto(alerta, "references"),
