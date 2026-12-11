@@ -134,7 +134,8 @@
   // en lugar de "Severidad s/d".
   function rotulo(e) {
     const sev = severidadMayor(e);
-    return e.x.tipo === "aviso a corto plazo" && !COLOR[sev] ? "aviso" : sev;
+    if (e.x.tipo !== "aviso a corto plazo") return sev;
+    return COLOR[sev] ? "aviso-" + sev : "aviso";
   }
 
   // El nivel se distingue por el texto, por el ícono (triángulo hueco, lleno u octógono) y por el color.
@@ -144,6 +145,9 @@
         '<path d="M12 3 22 20H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5M12 17v1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' +
         "</svg>Aviso a corto plazo</span>";
     }
+    // Un aviso a corto plazo con nivel se rotula "Aviso amarillo/naranja/rojo", como lo titula el SMN.
+    const esAviso = String(sev).indexOf("aviso-") === 0;
+    if (esAviso) sev = sev.slice(6);
     const clase = { Menor: "menor", Moderada: "moderada", Severa: "severa", Extrema: "extrema" }[sev] || "sd";
     const icono = clase === "extrema"
       ? '<path d="M8 1h8l7 7v8l-7 7H8l-7-7V8z" fill="currentColor"/><path d="M12 6v8M12 17v1.5" stroke="#000" stroke-width="2.4" stroke-linecap="round"/>'
@@ -151,7 +155,7 @@
         ? '<path d="M12 2 23 21H1z" fill="currentColor"/><path d="M12 9v5M12 17v1" stroke="#000" stroke-width="2.4" stroke-linecap="round"/>'
         : '<path d="M12 3 22 20H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5M12 17v1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
     return '<span class="sev sev-' + clase + '"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">' + icono +
-      "</svg>" + esc(nivel(sev)) + "</span>";
+      "</svg>" + esc(esAviso ? nivel(sev).replace("Alerta", "Aviso").replace("amarilla", "amarillo").replace("roja", "rojo") : nivel(sev)) + "</span>";
   }
 
   // En las alertas de viento se suma el sector que dice el texto del SMN ("vientos del sudeste" pasa a "Viento del SE";
