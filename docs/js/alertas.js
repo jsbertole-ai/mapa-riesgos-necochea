@@ -98,7 +98,9 @@
       ? unirSuperpuestos(eps.filter(function (e) { return e.desde <= t && e.hasta > t; }))
       : unirSuperpuestos(episodios({
           alertas: (a.alertas || []).filter(function (x) { return a.en_canal.indexOf(x.id) >= 0; }),
-        }).filter(function (e) { return e.emitida <= t && e.hasta > t; }))
+        // Lo que el canal sigue publicando ya fue emitido: no se compara con la hora de emisión, que el SMN a veces
+        // publica adelantada (11/12/2026: la hora de Greenwich marcada como de la Argentina).
+        }).filter(function (e) { return e.hasta > t; }))
           .sort(function (p, q) { return p.desde - q.desde || p.hasta - q.hasta; });
     vigentes.forEach(function (e) { e.empezo = e.desde <= t; });
     const ultima = eps.slice().sort(function (p, q) { return (q.x.enviado || "").localeCompare(p.x.enviado || ""); })[0] || null;
@@ -242,6 +244,12 @@
             '<span class="alerta-cuando">' + (e.empezo ? "hasta el " + fechaCorta(e.x.fin) : "desde el " + fechaCorta(e.x.inicio)) + "</span></span>";
         }).join("");
       cuerpo = s.vigentes.map(function (e) { return ficha(e, compacto); }).join("");
+      // Si el canal dejó de entregar mensajes, se aclara que estas alertas son las de la última lectura buena.
+      if (a.canal_sin_mensajes) {
+        cuerpo += '<p class="alertas-nota">El canal de datos del SMN no entrega mensajes desde el ' + fechaHora(a.canal_sin_mensajes.desde) +
+          ": se muestran las alertas que publicó antes y que todavía no vencieron. Puede haber cambios: " +
+          '<a href="' + PAGINA_SMN + '" target="_blank" rel="noopener">alertas en smn.gob.ar</a>.</p>';
+      }
     } else if (a.canal_sin_mensajes) {
       // El canal del SMN no entrega mensajes: no se puede afirmar que no haya alertas (pedido de Sebastián, 08/12/2026).
       // Cartel con una motosierra (pedido de Sebastián, 10/12/2026: "agrega un cartel diciendo que no se publican las alertas

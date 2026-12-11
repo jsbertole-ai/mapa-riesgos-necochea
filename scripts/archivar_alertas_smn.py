@@ -74,6 +74,28 @@ def alcance(geom, limite, caja, muestra, localidades):
     }
 
 
+def hora_de_emision(sent):
+    """Hora de emisión ("sent") del mensaje CAP, corregida si viene adelantada.
+
+    Desde el 11/12/2026 el SMN publica la hora de emisión con la hora de Greenwich marcada como de la Argentina: la
+    alerta del domingo 13 que su mapa muestra emitida a las 11:37 llegó al canal con "sent" 14:35:43-03:00, cuando
+    eran las 13:43 (comprobado con la hora del propio canal, lastBuildDate). Si la hora viene más de diez minutos en
+    el futuro, se lee como hora de Greenwich y se pasa a la de la Argentina; la original queda en "enviado_canal".
+    Devuelve (enviado, enviado_canal o None).
+    """
+    if not sent:
+        return sent, None
+    try:
+        t = dt.datetime.fromisoformat(sent)
+    except ValueError:
+        return sent, None
+    ahora = dt.datetime.now(dt.timezone.utc)
+    if t.tzinfo is None or t - ahora <= dt.timedelta(minutes=10):
+        return sent, None
+    corregida = t.replace(tzinfo=dt.timezone.utc).astimezone(dt.timezone(dt.timedelta(hours=-3)))
+    return corregida.isoformat(), sent
+
+
 def enlaces_del_canal(contenido):
     """Enlaces a los mensajes CAP del canal.
 
@@ -165,11 +187,13 @@ def main():
             if not zonas:
                 continue
             severidad = texto(info, "severity")
+            enviado, enviado_canal = hora_de_emision(texto(alerta, "sent"))
             archivo["alertas"].append({
                 "id": identificador,
                 "tipo": "aviso a corto plazo" if "/avisocortoplazo/" in url else "alerta",
                 "mensaje": MENSAJE.get(texto(alerta, "msgType"), texto(alerta, "msgType")),
-                "enviado": texto(alerta, "sent"),
+                "enviado": enviado,
+                **({"enviado_canal": enviado_canal} if enviado_canal else {}),
                 "evento": texto(info, "event"),
                 "titular": texto(info, "headline"),
                 "descripcion": texto(info, "description"),
@@ -193,6 +217,14 @@ def main():
     for a in archivo["alertas"]:
         if a.get("carga_manual") and a.get("fin") and dt.datetime.fromisoformat(a["fin"]) > ahora:
             en_canal.add(a["id"])
+    # Canal vacío (pedido de Sebastián, 11/12/2026): el canal del SMN a veces entrega cero mensajes entre dos lecturas
+    # buenas. Un canal vacío no prueba que las alertas se hayan levantado, así que no se borra lo ya publicado: los
+    # mensajes que estaban en el canal en la última lectura y todavía no vencieron siguen en "en_canal" hasta su fin.
+    if not enlaces:
+        previos = set(archivo.get("en_canal") or [])
+        for a in archivo["alertas"]:
+            if a["id"] in previos and a.get("fin") and dt.datetime.fromisoformat(a["fin"]) > ahora:
+                en_canal.add(a["id"])
     archivo["alertas"].sort(key=lambda a: a.get("enviado") or "")
     cambio_canal = archivo.get("en_canal") != sorted(en_canal)
     archivo["en_canal"] = sorted(en_canal)
