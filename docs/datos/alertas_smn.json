@@ -6129,9 +6129,33 @@
       ],
       "referencias": "smn@smn.gob.ar,urn:oid:2.49.0.1.32.0.2026.12.11.14.14.41,2026-12-11T14:14:41-03:00",
       "url": "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/CAP_20261211143550_Tormenta_Patagonia_alertas_alertas_16.xml"
+    },
+    {
+      "id": "manual:smn-alerta-2026-12-12-amarilla-tormentas",
+      "tipo": "alerta",
+      "mensaje": "Actualización",
+      "enviado": "2026-12-11T19:02:00-03:00",
+      "evento": "Tormentas",
+      "titular": "Tormentas",
+      "descripcion": "El mapa de alertas del SMN emitido el 11/12/2026 a las 19:02 marca en amarillo el sur del partido, donde está Necochea, para el sábado 12 de diciembre; según Sebastián, por tormentas, y el domingo 13 sigue en amarillo. La captura no muestra el horario ni el texto de la alerta.",
+      "severidad": "Moderada",
+      "certeza": null,
+      "urgencia": null,
+      "inicio": "2026-12-12T00:00:00-03:00",
+      "fin": "2026-12-12T23:59:59-03:00",
+      "alcance": "parte del partido",
+      "localidades": [
+        "Necochea - Quequén"
+      ],
+      "referencias": null,
+      "url": "https://www.smn.gob.ar/alertas",
+      "zona": "sur del partido, con Necochea (la captura no permite asegurar si alcanza a todo el partido)",
+      "carga_manual": "Alerta del mapa del SMN (smn.gob.ar/alertas) que no llegó a su canal de datos CAP: a las 05:47 del 12/12 el canal seguía publicando solo los mensajes de las 14:14 y 14:35 del 11/12. Cargada a mano a pedido de Sebastián, el 12/12/2026, con su captura del mapa (fecha de emisión 11/12/2026 19:02, pestaña \"Sábado 12\") y su indicación de que la alerta es amarilla el sábado y el domingo. El fenómeno (tormentas) se toma de la alerta del domingo que sí llegó al canal. El nivel \"Moderada\" sale del color amarillo según la convención del sitio; el período es el día que marca el mapa, porque el horario no se conoce.",
+      "cargado": "2026-12-12T06:00:00-03:00"
     }
   ],
   "en_canal": [
+    "manual:smn-alerta-2026-12-12-amarilla-tormentas",
     "urn:oid:2.49.0.1.32.0.2026.12.11.14.35.43.13",
     "urn:oid:2.49.0.1.32.0.2026.12.11.14.35.43.16",
     "urn:oid:2.49.0.1.32.0.2026.12.11.14.35.44.13",
